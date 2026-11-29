@@ -974,15 +974,22 @@ async function loadDetail(link) {
     }
 }
 
+// 现成播放地址：原始 m3u8 直链，或已包过 Vercel / missav-hls 代理的地址（.m3u8 藏在编码后的 u 参数里）。
+function isReadyPlayUrl(s) {
+    if (typeof s !== "string" || !s) return false;
+    if (isProxiedPlayUrl(s)) return true;
+    return /\.m3u8/i.test(s);
+}
+
 async function loadResource(params) {
     try {
-        // 集对象带的现成 m3u8 直链直接播（不重解）。
+        // 集对象带的现成播放地址直接播（不重解），与猫源 play()、123AV loadResource 同款。
         var direct = "";
-        if (typeof params === "string" && /\.m3u8(\?|$)/i.test(params)) direct = params;
+        if (typeof params === "string" && isReadyPlayUrl(params)) direct = params;
         else if (params && typeof params === "object") {
             var cands = [params.videoUrl, params.url, params.link, params.id];
             for (var ci = 0; ci < cands.length; ci++) {
-                if (typeof cands[ci] === "string" && /\.m3u8(\?|$)/i.test(cands[ci])) { direct = cands[ci]; break; }
+                if (isReadyPlayUrl(cands[ci])) { direct = cands[ci]; break; }
             }
         }
         if (direct) {
@@ -991,6 +998,10 @@ async function loadResource(params) {
         }
         var link = unwrapLink(params);
         if (!link) return [];
+        // 兜底：unwrap 出来的仍是代理地址时直接返回，不拿它当详情地址重解。
+        if (isProxiedPlayUrl(link)) {
+            return [{ name: "播放", description: "MissAV 播放 | AAC 音轨 | 请用应用播放器", url: link, playerType: "app", customHeaders: buildPlayHeaders(HOST + "/") }];
+        }
         var detailUrl = absUrl(link);
         var tracks = await resolveTracks(detailUrl);
         var out = [];
