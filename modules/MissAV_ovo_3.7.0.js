@@ -16,7 +16,6 @@ WidgetMetadata = {
     requiredVersion: "0.0.1",
     site: "https://missav.live",
     modules: [
-        { title: "最近更新", functionName: "loadRecentUpdates", type: "video", params: [{ name: "page", title: "页码", type: "page" }] },
         { title: "新作上市", functionName: "loadList", type: "video", params: [{ name: "page", title: "页码", type: "page" }, { name: "endpoint", title: "endpoint", type: "enumeration", value: "dm509/cn/release", enumOptions: [{ title: "新作上市", value: "dm509/cn/release" }] }] },
         { title: "无码流出", functionName: "loadList", type: "video", params: [{ name: "page", title: "页码", type: "page" }, { name: "endpoint", title: "endpoint", type: "enumeration", value: "dm561/cn/uncensored-leak", enumOptions: [{ title: "无码流出", value: "dm561/cn/uncensored-leak" }] }] },
         { title: "中文字幕", functionName: "loadList", type: "video", params: [{ name: "page", title: "页码", type: "page" }, { name: "endpoint", title: "endpoint", type: "enumeration", value: "dm265/cn/chinese-subtitle", enumOptions: [{ title: "中文字幕", value: "dm265/cn/chinese-subtitle" }] }] },
@@ -223,7 +222,7 @@ WidgetMetadata = {
                 ] }
             ]
         },
-        { title: "🔍 搜索视频", functionName: "searchList", type: "video", params: [{ name: "keyword", title: "关键词", type: "input", value: "", description: "可留空，留空显示最近更新" }, { name: "page", title: "页码", type: "page" }] },
+        { title: "🔍 搜索视频", functionName: "searchList", type: "video", params: [{ name: "keyword", title: "关键词", type: "input", value: "", description: "可留空，留空显示新作上市" }, { name: "page", title: "页码", type: "page" }] },
         { id: "loadResource", title: "MissAV 播放源", description: "按猫源 MissAV 现铸版现解分档播单供给播放", functionName: "loadResource", type: "stream", cacheDuration: 0, params: [] }
     ],
     search: {
@@ -304,9 +303,18 @@ function fixCover(u) {
     return COVER_PROXY + encodeURIComponent(u);
 }
 
+// 已经包过代理的播放地址原样返回，不再二次代理（Vercel 地址再进 missav-hls 就播不了）。
+function isProxiedPlayUrl(u) {
+    var s = String(u || "");
+    return s.indexOf("missav-hls.li768435813.workers.dev/m3u8") >= 0 ||
+        s.indexOf("missav-cover-vercel-acme-a76e1.vercel.app/api/m3u8") >= 0 ||
+        s.indexOf("missav-cover-vercel-acme-a76e1.vercel.app/api/seg") >= 0;
+}
+
 // 播放地址：c.surrit.com / c-surrit.mrstcdn.store 走 Vercel；其余 surrit 走 missav-hls 中转。
 function playUrlFor(url, referer) {
     var u = String(url || "");
+    if (isProxiedPlayUrl(u)) return u;
     var host = "";
     try { host = new URL(u).hostname.toLowerCase(); } catch (e) { host = ""; }
     if (host === "c.surrit.com" || host === "c-surrit.mrstcdn.store" ||
@@ -413,7 +421,9 @@ async function fetchLiveList(endpoint, page) {
         var j = parseJsonText(t);
         if (j && Array.isArray(j.list) && j.list.length) return itemsFromJinaList(j.list);
     } catch (e) {}
-    var data = await fetchLiveData();
+    // 女优/发行商/系列在数据文件里没有快照：回落到新作列表就是错内容，直接跳过。
+    var isTaxNoData = /\/(actresses?|makers?|series)\//i.test(endpoint);
+    var data = isTaxNoData ? null : await fetchLiveData();
     if (data && data.lists) {
         var key = listKeyForId(endpoint);
         var arr = data.lists[key] || data.lists.release || [];
@@ -473,12 +483,17 @@ async function loadList(params) {
     var raw = String(params.url || params.link || params.href || params.value || params.id || "").trim();
     var key = pid || gid || raw;
     if (key) {
-        var u = key;
-        if (!/^https?:\/\//i.test(u)) {
-            var isG = !!gid || /^\/?(genres?|tags?|categor(?:y|ies)|makers?|series)\//i.test(u);
-            u = HOST + "/cn/" + (isG ? "genres/" : "actresses/") + encodeURIComponent(u.replace(/^\/?(actresses?|genres?|tags?|categor(?:y|ies)|makers?|series)\//i, ""));
+        // 3.6.8 的 peoples/genreItems id 就是 cn/actresses/... 这种相对路径（带 cn/），
+        // 直接当 endpoint 用；完整 URL 只去 host；裸名才拼 cn/actresses/ 或 cn/genres/。
+        var taxPath = "";
+        if (/^(cn\/|dm\d+\/)/.test(key)) {
+            taxPath = taxPathOf(key);
+        } else if (/^https?:\/\//i.test(key)) {
+            taxPath = taxPathOf(key);
+        } else {
+            var isG = !!gid || /^\/?(genres?|tags?|categor(?:y|ies)|makers?|series)\//i.test(key);
+            taxPath = "cn/" + (isG ? "genres/" : "actresses/") + encodeURIComponent(key.replace(/^\/?(actresses?|genres?|tags?|categor(?:y|ies)|makers?|series)\//i, ""));
         }
-        var taxPath = u.replace(/^https?:\/\/[^/]+\//, "").replace(/^cn\//, "");
         try {
             var taxList = await fetchLiveList(taxPath, page);
             if (taxList.length) return taxList;
@@ -648,8 +663,14 @@ var TAX_GENRE_RE = /\/(genres?|tags?|categor(?:y|ies)|labels?|makers?|series)\//
 var TAX_NAV_NAME_RE = /^(genres?|tags?|categor(?:y|ies)|actress(es)?|actors?|stars?|makers?|series|all|全部|分类|演员|标签|女优|题材|片商|系列)$/i;
 var TAX_NAV_SLUG_RE = /^(ranking|rank|排行榜|排行|index|all|list|top|hot|new|saved)$/i;
 
+// 分类路径保留 cn/ 前缀（3.6.8 的 peoples/genreItems id 就是 cn/actresses/... 这种相对路径）。
+// jina 只认 /cn/...，去掉 cn/ 会报 {"error":"bad p"}，再回落到新作列表，点开就不是对应内容。
 function taxPathOf(u) {
-    return String(u || "").replace(/^https?:\/\/[^/]+\//, "").replace(/^cn\//, "");
+    var s = String(u || "").replace(/^https?:\/\/[^/]+\//, "").replace(/^\/+/, "").split("?")[0].replace(/\/$/, "");
+    if (!s) return "";
+    if (/^(cn\/|dm\d+\/)/.test(s)) return s;
+    if (/^(actresses?|genres?|tags?|categor(?:y|ies)|makers?|series)\//i.test(s)) return "cn/" + s;
+    return s;
 }
 
 function parseDetailMeta(html, detailUrl, code) {
@@ -666,17 +687,17 @@ function parseDetailMeta(html, detailUrl, code) {
         var pushActor = function (name, href) {
             if (!name || seenP[name]) return;
             seenP[name] = 1;
-            meta.actors.push({ name: name, avatar: "", link: absUrl(href, HOST_FANS) });
+            meta.actors.push({ name: name, avatar: "", link: absUrl(href, HOST_FANS), id: taxPathOf(href) });
         };
         var pushGenre = function (name, href) {
             if (!name || seenG[name]) return;
             seenG[name] = 1;
-            meta.genreItems.push({ id: absUrl(href, HOST_FANS), title: name, link: absUrl(href, HOST_FANS) });
+            meta.genreItems.push({ id: taxPathOf(href), title: name, link: absUrl(href, HOST_FANS) });
         };
         var pushMaker = function (name, href) {
             if (!name || seenM[name]) return;
             seenM[name] = 1;
-            var item = { id: absUrl(href, HOST_FANS), title: name, link: absUrl(href, HOST_FANS) };
+            var item = { id: taxPathOf(href), title: name, link: absUrl(href, HOST_FANS) };
             meta.makers.push(item);
             pushGenre(name, href);
         };
@@ -765,6 +786,41 @@ function extractRelatedItems(html, currentLink) {
     return out;
 }
 
+// 主清单回落：packed 里没有分档时，从详情页找 surrit UUID 拼主清单，现解析 variant 分档。
+async function tracksFromMaster(html, detailUrl) {
+    var out = [];
+    var text = String(html || "");
+    var m = text.match(/https?:\/\/(?:surrit|c-surrit|c\.surrit)\.[^\/\s"'<>]+\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})/i);
+    var uuid = m ? m[1] : "";
+    if (!uuid) {
+        var m2 = text.match(/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})/i);
+        uuid = m2 ? m2[1] : "";
+    }
+    if (!uuid) return out;
+    var master = "https://surrit.mrstcdn.store/" + uuid + "/playlist.m3u8";
+    var body = await httpGetText(playUrlFor(master, detailUrl), {}, 15000);
+    if (!body || body.indexOf("#EXTM3U") < 0) return out;
+    var lines = body.split(/\r?\n/);
+    var seen = {};
+    for (var i = 0; i < lines.length; i++) {
+        var line = lines[i].trim();
+        if (line.indexOf("#EXT-X-STREAM-INF") !== 0) continue;
+        var next = (lines[i + 1] || "").trim();
+        if (!next || next.charAt(0) === "#") continue;
+        var hm = line.match(/RESOLUTION=\d+x(\d+)/i);
+        var h = hm ? parseInt(hm[1], 10) : 0;
+        var name = h >= 2160 ? "2160p" : h >= 1080 ? "1080p" : h >= 720 ? "720p" : h >= 480 ? "480p" : h >= 360 ? "360p" : "";
+        if (!name || seen[name]) continue;
+        seen[name] = 1;
+        var abs = next;
+        if (!/^https?:\/\//i.test(abs)) abs = "https://surrit.mrstcdn.store/" + uuid + "/" + next.replace(/^\/+/, "");
+        out.push({ name: name, url: playUrlFor(abs, detailUrl) });
+    }
+    var order = { "2160p": 0, "1080p": 1, "720p": 2, "480p": 3, "360p": 4 };
+    out.sort(function (a, b) { return (order[a.name] === undefined ? 9 : order[a.name]) - (order[b.name] === undefined ? 9 : order[b.name]); });
+    return out;
+}
+
 // 取详情页 HTML 一次（fans 直连 + Worker 回落，再回落 .live），供解析与现解共用。
 async function fetchDetailHtml(detailUrl, code) {
     var path = detailUrl;
@@ -836,6 +892,9 @@ async function loadDetail(link) {
                 tracks.push({ name: found[fi].res, url: playUrlFor(found[fi].url, detailUrl) });
             }
         }
+        if (!tracks.length) {
+            try { tracks = await tracksFromMaster(html || "", detailUrl); } catch (e) {}
+        }
         if (!tracks.length) return [buildStatusItem("err", "解析失败", "详情页已打开，但没有找到可播放地址")];
         var meta = parseDetailMeta(html, detailUrl, code);
         var title = safeTitle(meta.title, code) || (code ? code.toUpperCase() : "MissAV");
@@ -900,7 +959,7 @@ async function loadDetail(link) {
             relatedItems: relatedItems,
             customHeaders: buildPlayHeaders(detailUrl)
         };
-        if (meta.actors.length) item.peoples = meta.actors.map(function (a) { return { id: a.link, title: a.name, name: a.name, link: a.link, role: "演员", avatar: a.avatar || "" }; });
+        if (meta.actors.length) item.peoples = meta.actors.map(function (a) { return { id: a.id || a.link, title: a.name, name: a.name, link: a.link, role: "演员", avatar: a.avatar || "" }; });
         if (meta.genreItems.length) item.genreItems = meta.genreItems;
         if (meta.makers.length) item.makers = meta.makers;
         if (resSEps.length) {
