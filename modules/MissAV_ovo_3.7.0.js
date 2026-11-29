@@ -6,7 +6,7 @@
 //   详情：先查已知播单/数据文件 m3u8，再取 fans 同码详情，packed JS 现解分档。
 //   播放：surrit 走 missav-hls 中转；c.surrit.com / c-surrit.mrstcdn.store 走 Vercel /api/m3u8。
 //   敏感标题只存番号（站方标题明确描写未成年人的，返回标题只留番号）。
-// 分类与猫源一致（31 类）；女优/类型/发行商入口这次没带（猫源也没有），如需再加。
+// 分类与猫源一致（31 类）；女优/类型/发行商入口已加回（原 3.6.8 名单），列表一样走 jina 现取。
 WidgetMetadata = {
     id: "Missav",
     title: "MissAV_ovo",
