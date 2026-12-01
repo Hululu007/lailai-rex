@@ -9,7 +9,7 @@ var WidgetMetadata = {
   description: "Bitch Lives",
   author: "Discount Code：VEUS",
   site: "Discount Code：VEUS",
-  version: "1.0.2",
+  version: "1.0.3",
   requiredVersion: "0.0.1",
   modules: [
     {
@@ -298,11 +298,46 @@ async function search(params) {
 // REX stream 模块：播放时把条目的 link 解析为可播资源（FLV 走应用内播放器）
 
 // ---- AVDB 回落（欧美标题匹配版，由 wrap_western.py 加入）----
+// ---- AVDB 外来流判定（补丁）：裸 m3u8/mp4 只有自家流 host 才算自家链接；
+// AVDB 自带的外来流不算，先走回落现搜现解（无码优先），搜不到才最后透传。----
+function avdbIsOwnStreamHost(raw) {
+  try {
+    var h = new URL(String(raw || "")).hostname.toLowerCase();
+    var exact = [];
+    for (var i = 0; i < exact.length; i++) { if (h === exact[i]) return true; }
+    var suffix = [];
+    for (var j = 0; j < suffix.length; j++) { if (h === suffix[j] || h.endsWith("." + suffix[j])) return true; }
+    return false;
+  } catch (e) { return false; }
+}
+function avdbIsBareForeignStream(raw) {
+  var u = String(raw || "");
+  return /^https?:\/\//i.test(u) && /\.(m3u8|mp4)(\?|#|$)/i.test(u) && u.indexOf("@@") < 0 && !avdbIsOwnStreamHost(u);
+}
+function avdbRawLinkOf(params) {
+  var v = params, depth = 0;
+  while (v != null && depth < 6) {
+    if (typeof v === "string") return v;
+    if (typeof v !== "object") return "";
+    if (Array.isArray(v)) { v = v.length ? v[0] : ""; depth++; continue; }
+    if (typeof v.link === "string" && v.link) return v.link;
+    if (typeof v.videoUrl === "string" && v.videoUrl) return v.videoUrl;
+    if (typeof v.id === "string" && v.id) return v.id;
+    if (typeof v.url === "string" && v.url) return v.url;
+    if (v.item) { v = v.item; depth++; continue; }
+    if (v.link) { v = v.link; depth++; continue; }
+    if (v.id) { v = v.id; depth++; continue; }
+    if (v.url) { v = v.url; depth++; continue; }
+    return "";
+  }
+  return "";
+}
 function avdbIsOwnLink(raw) {
   var u = String(raw || "");
+  if (avdbIsOwnStreamHost(u)) return true;
   if (!u) return true;
   if (u.indexOf("@@") >= 0) return true;
-  if (/\.m3u8(\?|$)/i.test(u) || /\.mp4(\?|$)/i.test(u)) return true;
+  if (/\.m3u8(\?|$)/i.test(u) || /\.mp4(\?|$)/i.test(u)) return avdbIsOwnStreamHost(u);
   if (!/^https?:\/\//i.test(u)) return true;
   var hosts = [];
   try {
@@ -371,7 +406,7 @@ function avdbLinkOf(params) {
   if (typeof v === "object") v = v.link || v.url || v.id || "";
   return String(v || "");
 }
-async function loadResource(params) {
+async function loadResourceWrap(params) {
   var rawLink = avdbLinkOf(params);
   if (avdbIsOwnLink(rawLink)) {
     try {
@@ -413,6 +448,19 @@ async function loadResource(params) {
     rows.sort(function (a, b) { return avdbQualityOf(b.name) - avdbQualityOf(a.name); });
     return rows;
   } catch (e) { return []; }
+}
+
+async function loadResource(params) {
+  var rows = await loadResourceWrap(params);
+  if (rows && rows.length) return rows;
+  try {
+    var rawLink = avdbLinkOf(params);
+    if (avdbIsBareForeignStream(rawLink)) {
+      var o = await loadResourceOrig(params);
+      if (o && o.length) return o;
+    }
+  } catch (e) {}
+  return rows || [];
 }
 
 async function loadResourceOrig(params) {
