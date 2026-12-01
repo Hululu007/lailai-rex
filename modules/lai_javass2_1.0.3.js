@@ -20,7 +20,7 @@ WidgetMetadata = {
   title: "Javass",
   description: "Javass：Bunny 原生多档直链，Lulu 单档走 javass-hls Worker，分类 + 标签筛选",
   author: "lai",
-  version: "1.0.2",
+  version: "1.0.3",
   requiredVersion: "0.0.1",
   site: "https://javass.love",
   detailCacheDuration: 180,
@@ -609,7 +609,136 @@ async function loadDetail(link) {
   }
 }
 
+
+// ---- AVDB 回落：从标题/简介提番号（stream 同款），无码优先 ----
+function subExtractCode(text) {
+  var s = String(text || "").toUpperCase();
+  s = s.replace(/[A-Z0-9]{2,}\s*[._-]\s*(?:19|20)\d{2}\s*[._-]\s*\d{1,2}\s*[._-]\s*\d{1,2}/g, " ");
+  s = s.replace(/[._]/g, " ").replace(/\s+/g, " ");
+  var pats = [
+    /\bFC2(?:[- ]?PPV)?[- ]?\d{5,8}\b/,
+    /\bCARIB(?:PR)?[- ]?\d{6,8}\b/,
+    /\b1PONDO[- ]?\d{6,8}\b/,
+    /\bHEYZO[- ]?\d{3,6}\b/,
+    /\b[A-Z]{2,10}[- ]\d{2,8}[A-Z]?\b/,
+    /\b[A-Z]{2,10}\d{3,8}[A-Z]?\b/
+  ];
+  for (var i = 0; i < pats.length; i++) {
+    var m = s.match(pats[i]);
+    if (!m) continue;
+    var got = m[0].replace(/\s+/g, "-").replace(/-+/g, "-");
+    var ym = got.match(/^([A-Z]{2,10})-(\d{2,8})$/);
+    if (ym && /^(19|20)\d{2}$/.test(ym[2])) continue;
+    if (ym && ym[1].length > 6 && !/\d/.test(ym[1])) continue;
+    return got;
+  }
+  return "";
+}
+function avdbTierOf(name) {
+  var t = String(name || "").toLowerCase();
+  if (/uncensored|leak|流出|破解|无码|去码|减码|rm\b|ltx/.test(t)) return 1;
+  return 0;
+}
+function codeFromParams(params) {
+  if (!params || typeof params !== "object") return "";
+  var fields = [params.title, params.seriesName, params.description, params.name];
+  for (var i = 0; i < fields.length; i++) {
+    var c = subExtractCode(fields[i]);
+    if (c) return c;
+  }
+  try {
+    var lk = (typeof unwrapLink === "function") ? unwrapLink(params) : "";
+    if (lk) {
+      var c2 = subExtractCode(lk);
+      if (c2) return c2;
+    }
+  } catch (e) {}
+  return "";
+}
+function avdbRowsFromDetail(dd) {
+  var rows = [];
+  if (!dd || typeof dd !== "object") return rows;
+  var eps = dd.episodeItems || dd.childItems || [];
+  for (var i = 0; i < eps.length; i++) {
+    var u = eps[i] && (eps[i].videoUrl || eps[i].url || eps[i].link);
+    if (u) rows.push({ name: eps[i].name || eps[i].title || "播放", url: u, playerType: eps[i].playerType || "app", customHeaders: eps[i].customHeaders });
+  }
+  if (!rows.length && dd.videoUrl) rows.push({ name: "播放", url: dd.videoUrl, playerType: dd.playerType || "app", customHeaders: dd.customHeaders });
+  return rows;
+}
+function avdbIsOwnLink(raw) {
+  if (!raw) return true;
+  if (raw.indexOf("@@") >= 0) return true;
+  if (/\.m3u8(\?|#|$)/i.test(raw) || /\.mp4(\?|#|$)/i.test(raw)) return true;
+  if (!/^https?:\/\//i.test(raw)) return true;
+  var host = "";
+  try {
+    var _hn = ["HOST", "BASE", "SITE", "JN_HOST", "HOST_URL", "BASE_URL", "SITE_URL", "DOMAIN", "ORIGIN", "SITE_HOST", "MAIN_URL", "WEB_HOST", "API_HOST", "HOSTNAME"];
+    for (var _hi = 0; _hi < _hn.length; _hi++) {
+      try {
+        var _hv = eval("typeof " + _hn[_hi] + ' !== "undefined" ? ' + _hn[_hi] + " : ''");
+        if (_hv && String(_hv).indexOf("http") === 0) { host = String(_hv); break; }
+      } catch (e2) {}
+    }
+  } catch (e) {}
+  if (!host) {
+    // 认不出自家域名时：AVDB/API 链接一律当外站
+    if (/avdb/i.test(raw)) return false;
+    return true;
+  }
+  var h = host.replace(/^https?:\/\//i, "").split("/")[0].toLowerCase();
+  if (h && raw.toLowerCase().indexOf(h) >= 0) return true;
+  // Worker/中转域名也算自家
+  if (/workers\.dev/i.test(raw) || /vercel\.app/i.test(raw)) return true;
+  return false;
+}
 async function loadResource(params) {
+  var rawLink = "";
+  try { rawLink = (typeof unwrapLink === "function") ? unwrapLink(params) : ""; } catch (e) {}
+  if (avdbIsOwnLink(rawLink)) {
+    try {
+      var orig = await loadResourceOrig(params);
+      if (orig && orig.length) return orig;
+    } catch (e) {}
+  }
+  // AVDB 回落：外站链接（AVDB）不走原逻辑，提番号现搜现解，无码优先。自家入口走原逻辑，不受影响。
+  try {
+    var code = codeFromParams(params);
+    if (!code) return [];
+    var hits = await search({ keyword: code, page: 1 });
+    var target = "";
+    var normCode = code.toLowerCase().replace(/[-_]/g, "");
+    for (var h = 0; h < (hits || []).length; h++) {
+      var it = hits[h] || {};
+      if (it.id === "err" || it.id === "empty" || it.id === "tip") continue;
+      var _lk0 = String(it.link || it.id || "");
+      var _tt0 = String(it.title || "");
+      if (_lk0.indexOf("/empty") >= 0 || _tt0.indexOf("没有找到") >= 0 || _tt0.indexOf("没有相关") >= 0 || _tt0.toLowerCase().indexOf("not found") >= 0) continue;
+      var lk = String(it.link || it.id || "");
+      var tt = String(it.title || "") + " " + lk;
+      var cc = subExtractCode(tt).toLowerCase().replace(/[-_]/g, "");
+      if (cc && cc === normCode) { target = lk; break; }
+      if (!target && tt.toLowerCase().indexOf(code.toLowerCase()) >= 0) target = lk;
+    }
+    if (!target) return [];
+    var rows = [];
+    try {
+      var rr = await loadResourceOrig({ link: target });
+      if (rr && rr.length) rows = rr;
+    } catch (e2) {}
+    if (!rows.length) {
+      try {
+        var dd = await loadDetail(target);
+        rows = avdbRowsFromDetail(dd);
+      } catch (e3) {}
+    }
+    rows.sort(function (a, b) { return avdbTierOf(b.name) - avdbTierOf(a.name); });
+    return rows;
+  } catch (e) {
+    return [];
+  }
+}
+async function loadResourceOrig(params) {
   if (typeof params === "string") params = { link: params };
   params = params || {};
   var raw = txt(params.link || params.url || params.id || "");
