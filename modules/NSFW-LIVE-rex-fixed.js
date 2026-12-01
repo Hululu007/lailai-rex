@@ -9,7 +9,7 @@ var WidgetMetadata = {
   description: "Bitch Lives",
   author: "Discount Code：VEUS",
   site: "Discount Code：VEUS",
-  version: "1.0.1",
+  version: "1.0.2",
   requiredVersion: "0.0.1",
   modules: [
     {
@@ -296,7 +296,126 @@ async function search(params) {
 }
 
 // REX stream 模块：播放时把条目的 link 解析为可播资源（FLV 走应用内播放器）
+
+// ---- AVDB 回落（欧美标题匹配版，由 wrap_western.py 加入）----
+function avdbIsOwnLink(raw) {
+  var u = String(raw || "");
+  if (!u) return true;
+  if (u.indexOf("@@") >= 0) return true;
+  if (/\.m3u8(\?|$)/i.test(u) || /\.mp4(\?|$)/i.test(u)) return true;
+  if (!/^https?:\/\//i.test(u)) return true;
+  var hosts = [];
+  try {
+    var names = ["HOST", "BASE", "SITE", "JN_HOST", "HOST_URL", "BASE_URL", "SITE_URL", "DOMAIN", "ORIGIN", "SITE_HOST", "MAIN_URL", "WEB_HOST", "API_HOST", "HOSTNAME"];
+    for (var i = 0; i < names.length; i++) {
+      try { var v = eval(names[i]); if (typeof v === "string" && v.indexOf("http") === 0) hosts.push(v); } catch (e0) {}
+    }
+  } catch (e1) {}
+  for (var j = 0; j < hosts.length; j++) {
+    try {
+      var h = String(hosts[j]).replace(/^https?:\/\//, "").split("/")[0].toLowerCase();
+      if (h && u.toLowerCase().indexOf(h) >= 0) return true;
+    } catch (e2) {}
+  }
+  if (!hosts.length && /avdb/i.test(u)) return false;
+  return false;
+}
+function avdbTitleTokens(params) {
+  var parts = [];
+  function grab(v, depth) {
+    if (v == null || depth > 4) return;
+    if (typeof v === "string") { parts.push(v); return; }
+    if (typeof v !== "object") return;
+    if (Array.isArray(v)) { for (var i = 0; i < v.length; i++) grab(v[i], depth + 1); return; }
+    var keys = ["title", "seriesName", "description", "name"];
+    for (var k = 0; k < keys.length; k++) { if (v[keys[k]] !== undefined) grab(v[keys[k]], depth + 1); }
+  }
+  grab(params, 0);
+  var s2 = parts.join(" ");
+  s2 = s2.replace(/^[A-Za-z0-9]+[\.\s]\d{2,4}[\.\s]\d{1,2}[\.\s]\d{1,2}\s+/, " ");
+  var toks = String(s2).toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean);
+  var stop = { the: 1, a: 1, an: 1, and: 1, of: 1, in: 1, on: 1, for: 1, with: 1, to: 1 };
+  var out = [];
+  var seen = {};
+  for (var i = 0; i < toks.length; i++) {
+    var w = toks[i];
+    if (w.length >= 3 && !stop[w] && !/^\d+$/.test(w) && !seen[w]) { seen[w] = 1; out.push(w); }
+  }
+  return out;
+}
+function avdbQualityOf(name) {
+  var n = String(name || "");
+  var mm = n.match(/(\d{3,4})\s*p\b/i);
+  if (mm) return parseInt(mm[1], 10);
+  if (/FHD/i.test(n) || /原画/.test(n)) return 1080;
+  return -1;
+}
+function avdbRowsFromDetail(dd) {
+  var rows = [];
+  if (!dd || typeof dd !== "object") return rows;
+  var eps = dd.episodeItems || dd.childItems || [];
+  for (var i = 0; i < eps.length; i++) {
+    var e = eps[i] || {};
+    var u = String(e.videoUrl || e.url || e.link || "");
+    if (!u) continue;
+    rows.push({ name: String(e.title || e.name || "播放"), videoUrl: u });
+  }
+  if (!rows.length && dd.videoUrl) {
+    rows.push({ name: String(dd.title || "播放"), videoUrl: String(dd.videoUrl) });
+  }
+  return rows;
+}
+function avdbLinkOf(params) {
+  var p = params || {};
+  var v = p.link || p.url || p.videoUrl || p.id || "";
+  if (typeof v === "object") v = v.link || v.url || v.id || "";
+  return String(v || "");
+}
 async function loadResource(params) {
+  var rawLink = avdbLinkOf(params);
+  if (avdbIsOwnLink(rawLink)) {
+    try {
+      var r0 = await loadResourceOrig(params);
+      if (r0 && r0.length) return r0;
+    } catch (e0) {}
+    if (!rawLink) return [];
+  }
+  try {
+    var toks = avdbTitleTokens(params);
+    if (toks.length < 2) return [];
+    var q = toks.join(" ");
+    var hits = await search({ keyword: q, page: 1 });
+    var best = null;
+    var bestScore = 0;
+    for (var h = 0; h < (hits || []).length; h++) {
+      var it = hits[h] || {};
+      if (it.id === "err" || it.id === "empty" || it.id === "tip") continue;
+      var lk = String(it.link || it.id || "");
+      var tt = String(it.title || "").toLowerCase();
+      if (!lk || !tt) continue;
+      if (lk.indexOf("/empty") >= 0 || tt.indexOf("not found") >= 0 || tt.indexOf("没有找到") >= 0) continue;
+      var sc = 0;
+      for (var t = 0; t < toks.length; t++) { if (tt.indexOf(toks[t]) >= 0) sc++; }
+      if (sc >= 2 && sc > bestScore) { bestScore = sc; best = lk; }
+    }
+    if (!best) return [];
+    var rows = [];
+    try {
+      var rr = await loadResourceOrig({ link: best });
+      if (rr && rr.length) rows = rr;
+    } catch (e2) {}
+    if (!rows.length) {
+      try {
+        var dd = await loadDetail(best);
+        rows = avdbRowsFromDetail(dd);
+      } catch (e3) {}
+    }
+    rows.sort(function (a, b) { return avdbQualityOf(b.name) - avdbQualityOf(a.name); });
+    return rows;
+  } catch (e) { return []; }
+}
+
+async function loadResourceOrig(params) {
   params = params || {};
   var raw = String(params.link || params.url || params.id || "").trim();
   if (!/^https?:\/\/[^\s]+$/i.test(raw)) return [];
