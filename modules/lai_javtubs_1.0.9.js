@@ -660,6 +660,7 @@ async function loadDetail(link) {
     var dateM = html.match(/<b>([A-Z][a-z]{2}\. \d{1,2}, \d{4})<\/b>/);
     var remarks = (durM ? durM[1] + " Min." : "") + (dateM ? ((durM ? " " : "") + dateM[1]) : "");
 
+    if (!durl || durl.replace(/\/+$/, "") === BASE.replace(/\/+$/, "")) return [];
     var res = await resolveTiers(durl);
     var sEps = [];
     var items = [];
@@ -825,7 +826,7 @@ function avdbIsOwnLink(raw) {
 }
 async function loadResourceWrap(params) {
   var rawLink = avdbRawLinkOf(params);
-  if (avdbIsOwnLink(rawLink)) {
+  if (rawLink && avdbIsOwnLink(rawLink)) {
     try {
       var orig = await loadResourceOrig(params);
       if (orig && orig.length) return orig;
