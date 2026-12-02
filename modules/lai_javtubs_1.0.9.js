@@ -848,7 +848,7 @@ async function loadResourceWrap(params) {
       var tt = String(it.title || "") + " " + lk;
       var cc = subExtractCode(tt).toLowerCase().replace(/[-_]/g, "");
       if (cc && cc === normCode) { target = lk; break; }
-      if (!target && tt.toLowerCase().indexOf(code.toLowerCase()) >= 0) target = lk;
+      // 只认番号精确匹配，标题含番号字样不算（防假番号回错片）
     }
     if (!target) return [];
     var rows = [];
