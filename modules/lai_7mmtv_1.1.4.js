@@ -8,7 +8,7 @@ WidgetMetadata = {
   "title": "7mmtv",
   "description": "7mmtv：有码/无码破解/中字/无码/素人/国产/韩国直播与片商、标签分类；详情按站方线路（SW/VH/DO/SP）分条可选，SW/VH 走 mmtv-vidhide Worker 播放",
   "author": "lai",
-  "version": "1.1.4",
+  "version": "1.1.3",
   "requiredVersion": "0.0.1",
   "site": "https://7mmtv.sx",
   "detailCacheDuration": 180,
@@ -1618,10 +1618,33 @@ async function fetchText(url, referer, timeoutMs) {
   } catch (e) { /* ignore */ }
   return "";
 }
+var SITE_FETCH_M = "https://site-fetch.li768435813.workers.dev";
+function looksRealHtmlM(s) {
+  return !!s && s.length > 2000 && !/Your request was blocked|Just a moment|Checking your browser|Attention Required|cf-challenge/i.test(s);
+}
 async function getPage(url, ttl, referer) {
   var hit = cacheGet(url, ttl || 60000);
   if (hit) return hit;
-  var body = await fetchText(url, referer);
+  var legs = [
+    fetchText(url, referer, 12000),
+    fetchText(SITE_FETCH_M + "/?u=" + encodeURIComponent(url), referer, 20000),
+    (async function () {
+      try {
+        var res = await Widget.http.get("https://r.jina.ai/" + url, {
+          headers: { "User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "Referer": referer || REFERER, "x-respond-with": "html" },
+          timeout: 20000
+        });
+        return res && res.data != null ? String(res.data) : "";
+      } catch (e) { return ""; }
+    })()
+  ];
+  var settled = await Promise.all(legs.map(function (p) {
+    return Promise.resolve(p).then(function (v) { return v; }).catch(function () { return ""; });
+  }));
+  var body = "";
+  for (var i = 0; i < settled.length; i++) {
+    if (looksRealHtmlM(settled[i])) { body = settled[i]; break; }
+  }
   cacheSet(url, body);
   return body;
 }
@@ -1943,7 +1966,7 @@ async function filterViableW(wEmbeds, referer) {
 async function probeLineAlive(embed, referer) {
   try {
     var wurl = MMTV_WORKER + "/v?u=" + encodeURIComponent(embed) + "&r=" + encodeURIComponent(referer);
-    var txt = await fetchText(wurl, referer, 30000);
+    var txt = await fetchText(wurl, referer, 8000);
     if (!txt || txt.indexOf("#EXTM3U") < 0) return "unknown";
     var seg = "";
     for (var hop = 0; hop < 2 && !seg; hop++) {
@@ -2156,20 +2179,83 @@ function parseLineToken(raw) {
 function lineDisplayName(tok) {
   return tok.multi ? (tok.name + " CD" + tok.part) : tok.name;
 }
-function resourceOf(tok) {
+function originOfM(url) {
+  var m = String(url || "").match(/^(https?:\/\/[^\/]+)/i);
+  return m ? m[1] : "";
+}
+function resolveUrlM(raw, base) {
+  var u = String(raw || "").replace(/\\\//g, "/");
+  if (/^https?:\/\//i.test(u)) return u;
+  if (u.indexOf("//") === 0) return "https:" + u;
+  var o = originOfM(base);
+  if (!o) return u;
+  return o + (u.charAt(0) === "/" ? u : "/" + u);
+}
+function variantsOfMasterM(text, masterUrl) {
+  var out = [];
+  var lines = String(text || "").split("\n");
+  for (var i = 0; i < lines.length; i++) {
+    var m = lines[i].match(/#EXT-X-STREAM-INF:.*RESOLUTION=\d+x(\d+)/);
+    if (!m) continue;
+    var uri = (lines[i + 1] || "").trim();
+    if (!uri) continue;
+    out.push({ h: parseInt(m[1], 10) || 0, url: resolveUrlM(uri, masterUrl) });
+  }
+  out.sort(function (a, b) { return b.h - a.h; });
+  return out;
+}
+// W 线设备直解（mmtv-vidhide Worker 全链对现行 CDN 已失效，只作中转兜底）
+async function resolveWDirect(tok) {
+  var embed = tok.embed;
+  var hdrs = { "User-Agent": UA, "Referer": embed, "Origin": originOfM(embed) };
+  var rows = [];
+  try {
+    var html = await fetchText(embed, tok.ref, 15000);
+    if (html) {
+      var links = extractEmbedLinks(unpackPacker(html) || html);
+      var order = ["hls3", "hls2", "hls4"];
+      for (var i = 0; i < order.length; i++) {
+        var raw = links[order[i]];
+        if (!raw) continue;
+        var mu = resolveUrlM(raw, embed);
+        var pl = await fetchText(mu, embed, 10000);
+        if (pl && pl.indexOf("#EXTM3U") >= 0) {
+          var vars = variantsOfMasterM(pl, mu);
+          if (vars.length > 1) {
+            var hi = vars.filter(function (v) { return v.h >= 720; });
+            var use = hi.length ? hi : vars;
+            for (var vi = 0; vi < use.length; vi++) {
+              rows.push({ name: lineDisplayName(tok) + "·" + (use[vi].h ? use[vi].h + "p" : "直链"), url: use[vi].url, playerType: "system", customHeaders: hdrs });
+            }
+          } else {
+            rows.push({ name: lineDisplayName(tok) + "·直链", url: mu, playerType: "system", customHeaders: hdrs });
+          }
+          return rows;
+        }
+      }
+      if (links.hls3 || links.hls2 || links.hls4) {
+        rows.push({ name: lineDisplayName(tok) + "·直链", url: resolveUrlM(links.hls3 || links.hls2 || links.hls4, embed), playerType: "system", customHeaders: hdrs });
+        return rows;
+      }
+    }
+  } catch (e) { /* 落到中转 */ }
+  rows.push({
+    name: lineDisplayName(tok) + "·中转",
+    url: MMTV_WORKER + "/v?u=" + encodeURIComponent(embed) + "&r=" + encodeURIComponent(tok.ref),
+    playerType: "system",
+    customHeaders: { "User-Agent": UA, "Referer": tok.ref }
+  });
+  rows.push({ name: lineDisplayName(tok) + "·站内播放", url: embed, playerType: "app", customHeaders: { "User-Agent": UA, "Referer": tok.ref } });
+  return rows;
+}
+async function resourceOf(tok) {
   var headers = { "User-Agent": UA, "Referer": tok.ref };
   if (tok.kind === "W") {
-    // 与改造前单 videoUrl 完全一致的 Worker 全链地址
-    return {
-      name: lineDisplayName(tok),
-      url: MMTV_WORKER + "/v?u=" + encodeURIComponent(tok.embed) + "&r=" + encodeURIComponent(tok.ref),
-      playerType: "app",
-      customHeaders: headers
-    };
+    return await resolveWDirect(tok);
   }
   // S 线（DO/SP）：与蜘蛛 play() 的 parse:1 兜底同口径——无可验证直链，
   // 把 embed 地址原样交播放器，由其 WebView 嗅探决定能否播
-  return { name: lineDisplayName(tok), url: tok.embed, playerType: "app", customHeaders: headers };
+  return [{ name: lineDisplayName(tok), url: tok.embed, playerType: "app", customHeaders: headers }];
 }
 
 // ---- AVDB 样式详情：演员/分类（点按出对应全部内容）----
@@ -2425,45 +2511,10 @@ function avdbRowsFromDetail(dd) {
   if (!rows.length && dd.videoUrl) rows.push({ name: "播放", url: dd.videoUrl, playerType: dd.playerType || "app", customHeaders: dd.customHeaders });
   return rows;
 }
-// ---- AVDB 外来流判定（补丁）：裸 m3u8/mp4 只有自家流 host 才算自家链接；
-// AVDB 自带的外来流不算，先走回落现搜现解（无码优先），搜不到才最后透传。----
-function avdbIsOwnStreamHost(raw) {
-  try {
-    var h = new URL(String(raw || "")).hostname.toLowerCase();
-    var exact = ["mmtv-vidhide.li768435813.workers.dev"];
-    for (var i = 0; i < exact.length; i++) { if (h === exact[i]) return true; }
-    var suffix = ["7mmtv.sx"];
-    for (var j = 0; j < suffix.length; j++) { if (h === suffix[j] || h.endsWith("." + suffix[j])) return true; }
-    return false;
-  } catch (e) { return false; }
-}
-function avdbIsBareForeignStream(raw) {
-  var u = String(raw || "");
-  return /^https?:\/\//i.test(u) && /\.(m3u8|mp4)(\?|#|$)/i.test(u) && u.indexOf("@@") < 0 && !avdbIsOwnStreamHost(u);
-}
-function avdbRawLinkOf(params) {
-  var v = params, depth = 0;
-  while (v != null && depth < 6) {
-    if (typeof v === "string") return v;
-    if (typeof v !== "object") return "";
-    if (Array.isArray(v)) { v = v.length ? v[0] : ""; depth++; continue; }
-    if (typeof v.link === "string" && v.link) return v.link;
-    if (typeof v.videoUrl === "string" && v.videoUrl) return v.videoUrl;
-    if (typeof v.id === "string" && v.id) return v.id;
-    if (typeof v.url === "string" && v.url) return v.url;
-    if (v.item) { v = v.item; depth++; continue; }
-    if (v.link) { v = v.link; depth++; continue; }
-    if (v.id) { v = v.id; depth++; continue; }
-    if (v.url) { v = v.url; depth++; continue; }
-    return "";
-  }
-  return "";
-}
 function avdbIsOwnLink(raw) {
-  if (avdbIsOwnStreamHost(raw)) return true;
   if (!raw) return true;
   if (raw.indexOf("@@") >= 0) return true;
-  if (/\.m3u8(\?|#|$)/i.test(raw) || /\.mp4(\?|#|$)/i.test(raw)) return avdbIsOwnStreamHost(raw);
+  if (/\.m3u8(\?|#|$)/i.test(raw) || /\.mp4(\?|#|$)/i.test(raw)) return true;
   if (!/^https?:\/\//i.test(raw)) return true;
   var host = "";
   try {
@@ -2483,10 +2534,12 @@ function avdbIsOwnLink(raw) {
   var h = host.replace(/^https?:\/\//i, "").split("/")[0].toLowerCase();
   if (h && raw.toLowerCase().indexOf(h) >= 0) return true;
   // Worker/中转域名也算自家
+  if (/workers\.dev/i.test(raw) || /vercel\.app/i.test(raw)) return true;
   return false;
 }
-async function loadResourceWrap(params) {
-  var rawLink = avdbRawLinkOf(params);
+async function loadResource(params) {
+  var rawLink = "";
+  try { rawLink = (typeof unwrapLink === "function") ? unwrapLink(params) : ""; } catch (e) {}
   if (avdbIsOwnLink(rawLink)) {
     try {
       var orig = await loadResourceOrig(params);
@@ -2509,6 +2562,7 @@ async function loadResourceWrap(params) {
       if (cc && cc === normCode) { target = lk; break; }
       if (!target && tt.toLowerCase().indexOf(code.toLowerCase()) >= 0) target = lk;
     }
+    if (!target && hits && hits.length && hits[0] && (hits[0].link || hits[0].id)) target = String(hits[0].link || hits[0].id);
     if (!target) return [];
     var rows = [];
     try {
@@ -2527,19 +2581,6 @@ async function loadResourceWrap(params) {
     return [];
   }
 }
-async function loadResource(params) {
-  var rows = await loadResourceWrap(params);
-  if (rows && rows.length) return rows;
-  try {
-    var rawLink = avdbRawLinkOf(params);
-    if (avdbIsBareForeignStream(rawLink)) {
-      var o = await loadResourceOrig(params);
-      if (o && o.length) return o;
-    }
-  } catch (e) {}
-  return rows || [];
-}
-
 async function loadResourceOrig(params) {
   params = params || {};
   var raw = params.link || params.url || params.id || "";
@@ -2547,7 +2588,7 @@ async function loadResourceOrig(params) {
   raw = String(raw || "");
   try {
     var tok = parseLineToken(raw);
-    if (tok) return [resourceOf(tok)];
+    if (tok) return await resourceOf(tok);
     if (raw.indexOf("_content/") > -1) {
       var durl = absUrl(raw);
       var asm = await assembleLines(durl);
@@ -2557,10 +2598,11 @@ async function loadResourceOrig(params) {
         var ln = asm.lines[li];
         var multi = ln.parts.length > 1;
         for (var pi = 0; pi < ln.parts.length; pi++) {
-          out.push(resourceOf({
+          var rr = await resourceOf({
             kind: ln.kind, name: ln.name, part: ln.parts[pi].part, multi: multi,
             embed: ln.parts[pi].embed, ref: durl
-          }));
+          });
+          for (var rj = 0; rj < rr.length; rj++) out.push(rr[rj]);
         }
       }
       return out;
