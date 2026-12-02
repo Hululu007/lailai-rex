@@ -146,7 +146,7 @@ function looksRealHtml(s) {
 }
 
 async function httpGetText(url, headers) {
-  var res = await Widget.http.get(url, { headers: headers });
+  var res = await Widget.http.get(url, { headers: headers, timeout: 15000 });
   return res && res.data != null ? String(res.data) : "";
 }
 
@@ -182,7 +182,7 @@ async function getText(url, referer) {
       });
     });
     if (typeof setTimeout === "function") {
-      setTimeout(function () { finish(""); }, 25000);
+      setTimeout(function () { finish(""); }, 15000);
     }
   });
   }
