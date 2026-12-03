@@ -1084,6 +1084,15 @@
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_xnxx_1.0.5.js"
     },
     {
+      "id": "lai_xojav",
+      "title": "XOJAV",
+      "description": "XOJAV（xojav.tv）：最新、热门、近期最佳、14 分类与 110 标签，详情带女优/分类/标签点按，单档 HLS 直播",
+      "requiredVersion": "0.0.1",
+      "version": "1.0.0",
+      "author": "lai",
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_xojav_1.0.0.js"
+    },
+    {
       "id": "lai_xvideos",
       "title": "XVideos",
       "description": "",
