@@ -1,0 +1,671 @@
+// JavXXX REX 版（2026-12-03 依猫源 py_javxxx 新鲜写）
+// 站：javxxx.me（WordPress + spacex）。播放链：详情 #player-wrapper 的
+// data-ts-live 经 fme（RC4，后缀 _0x48107a）得 sources token ->
+// POST /api/play/ {sources, ep, ver=2} -> data 经 fme（后缀 'undefined'）
+// 得 video.javxxx.me iframe -> #jwplayer data-config 解密（RC4，
+// key=reverse(btoa(btoa(path+search).substring(6,22)+'_0x59a0e4'))）
+// -> src base64 JSON [{file,type,label}]。MP4（streamtape）跟跳到最终
+// tapecontent 直链；HLS 走 f4-sess /api/jxrelay 中转（站方按会话分配
+// 服务器，手机会话的 maxstream HLS 分片常 403，中转会话多给 MP4）。
+// 分类 v 号动态解析（首页 /v<n>/category/<slug>/），默认值回落。
+WidgetMetadata = {
+  id: "lai_javxxx",
+  title: "JavXXX",
+  version: "1.0.0",
+  requiredVersion: "0.0.1",
+  description: "JavXXX：无码流出、减码、LTX、大屁股、巨乳及全站分类/标签/片商",
+  author: "lai",
+  site: "https://www.javxxx.me",
+  detailCacheDuration: 600,
+  modules: [
+    { id: "leak", title: "无码流出", functionName: "loadLeak", cacheDuration: 600, params: [{ name: "page", title: "页码", type: "page" }] },
+    { id: "rm", title: "减码", functionName: "loadRm", cacheDuration: 600, params: [{ name: "page", title: "页码", type: "page" }] },
+    { id: "ltx", title: "LTX", functionName: "loadLtx", cacheDuration: 600, params: [{ name: "page", title: "页码", type: "page" }] },
+    { id: "bigass", title: "大屁股", functionName: "loadBigAss", cacheDuration: 600, params: [{ name: "page", title: "页码", type: "page" }] },
+    { id: "bigtits", title: "巨乳", functionName: "loadBigTits", cacheDuration: 600, params: [{ name: "page", title: "页码", type: "page" }] },
+    { id: "censored", title: "Censored", functionName: "loadCensored", cacheDuration: 600, params: [{ name: "page", title: "页码", type: "page" }] },
+    { id: "uncensored", title: "Uncensored", functionName: "loadUncensored", cacheDuration: 600, params: [{ name: "page", title: "页码", type: "page" }] },
+    { id: "amateur", title: "Amateur", functionName: "loadAmateur", cacheDuration: 600, params: [{ name: "page", title: "页码", type: "page" }] },
+    { id: "tags", title: "标签", functionName: "loadTagIndex", cacheDuration: 3600, params: [{ name: "page", title: "页码", type: "page" }] },
+    { id: "studios", title: "片商", functionName: "loadStudioIndex", cacheDuration: 3600, params: [{ name: "page", title: "页码", type: "page" }] }
+  ],
+  search: {
+    title: "搜索",
+    functionName: "searchVideos",
+    params: [
+      { name: "keyword", title: "关键词", type: "input" },
+      { name: "page", title: "页码", type: "page" }
+    ]
+  }
+};
+
+var HOST = "https://www.javxxx.me";
+var JINA = "https://r.jina.ai/";
+var JX_RELAY = "https://f4-sess-acme-a76e1.vercel.app/api/jxrelay";
+var UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
+var V_DEFAULT = {
+  "censored": "v38", "uncensored": "v9", "amateur": "v35",
+  "english-subtitle": "v18", "chinese-subtitle": "v23", "subtitle-indonesia": "v9",
+  "fc2-ppv": "v36", "decensored": "v19", "uncensored-leaked": "v12"
+};
+var vMapCache = null;
+var taxCache = { ts: 0, tags: null, studios: null };
+
+function t(s) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
+function stripTags(s) { return t(String(s || "").replace(/<[^>]+>/g, " ")); }
+function absUrl(u, base) {
+  u = String(u || "").trim();
+  if (!u) return "";
+  if (/^https?:\/\//i.test(u)) return u;
+  if (u.indexOf("//") === 0) return "https:" + u;
+  var b = base || HOST;
+  return b + (u.charAt(0) === "/" ? u : "/" + u);
+}
+function hostOf(u) {
+  var m = String(u || "").match(/^https?:\/\/([^\/]+)/i);
+  return m ? m[1].toLowerCase() : "";
+}
+function isCfBlock(s) { return /Just a moment|Attention Required|challenges\.cloudflare/i.test(s || ""); }
+function isRealHtml(s) {
+  if (!s || typeof s !== "string") return false;
+  if (isCfBlock(s)) return false;
+  if (s.length < 1000) return false;
+  return true;
+}
+function bodyOf(res) {
+  if (!res || res.data == null) return "";
+  return typeof res.data === "string" ? res.data : JSON.stringify(res.data);
+}
+
+async function httpGet(url, headers, timeoutMs) {
+  try {
+    var res = await Widget.http.get(url, { headers: headers || { "User-Agent": UA }, timeout: timeoutMs || 20000 });
+    return bodyOf(res);
+  } catch (e) { return ""; }
+}
+// 取页：直连优先，失败走 jina HTML（回完整 HTML 含 data-ts-live）
+async function getText(url, referer) {
+  var direct = await httpGet(url, {
+    "User-Agent": UA,
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Referer": referer || HOST + "/"
+  }, 15000);
+  if (isRealHtml(direct)) return direct;
+  var jh = await httpGet(JINA + url, { "User-Agent": UA, "x-respond-with": "html" }, 30000);
+  if (jh && jh.length > 1000 && !isCfBlock(jh) && /thumb-block|player-wrapper|video-img/.test(jh)) return jh;
+  var jf = await httpGet("https://f4-sess-acme-a76e1.vercel.app/api/jfetch?u=" + encodeURIComponent(url), { "User-Agent": UA }, 30000);
+  if (jf && jf.length > 1000 && !isCfBlock(jf) && /thumb-block|player-wrapper|video-img/.test(jf)) return jf;
+  return direct && direct.length > 1000 ? direct : "";
+}
+
+// ---------- base64 / RC4（纯 JS）----------
+var B64A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+function b64ToBytes(b64) {
+  var clean = String(b64 || "").replace(/[^A-Za-z0-9+\/=]/g, "");
+  var out = [];
+  for (var i = 0; i + 4 <= clean.length; i += 4) {
+    var c0 = B64A.indexOf(clean[i]), c1 = B64A.indexOf(clean[i + 1]);
+    var c2 = clean[i + 2] === "=" ? 0 : B64A.indexOf(clean[i + 2]);
+    var c3 = clean[i + 3] === "=" ? 0 : B64A.indexOf(clean[i + 3]);
+    if (c0 < 0 || c1 < 0 || c2 < 0 || c3 < 0) return [];
+    out.push((c0 << 2) | (c1 >> 4));
+    if (clean[i + 2] !== "=") out.push(((c1 & 15) << 4) | (c2 >> 2));
+    if (clean[i + 3] !== "=") out.push(((c2 & 3) << 6) | c3);
+  }
+  return out;
+}
+function bytesToB64(bytes) {
+  var out = "";
+  for (var i = 0; i < bytes.length; i += 3) {
+    var b0 = bytes[i], b1 = i + 1 < bytes.length ? bytes[i + 1] : 0, b2 = i + 2 < bytes.length ? bytes[i + 2] : 0;
+    out += B64A[b0 >> 2] + B64A[((b0 & 3) << 4) | (b1 >> 4)] +
+      (i + 1 < bytes.length ? B64A[((b1 & 15) << 2) | (b2 >> 6)] : "=") +
+      (i + 2 < bytes.length ? B64A[b2 & 63] : "=");
+  }
+  return out;
+}
+function strToBytes(s) {
+  var out = [];
+  for (var i = 0; i < s.length; i++) out.push(s.charCodeAt(i) & 0xff);
+  return out;
+}
+function bytesToStr(bytes) {
+  var out = "";
+  for (var i = 0; i < bytes.length; i++) out += String.fromCharCode(bytes[i]);
+  return out;
+}
+function rc4(keyBytes, dataBytes) {
+  var S = [];
+  var i, j;
+  for (i = 0; i < 256; i++) S[i] = i;
+  j = 0;
+  for (i = 0; i < 256; i++) {
+    j = (j + S[i] + keyBytes[i % keyBytes.length]) & 0xff;
+    var tmp = S[i]; S[i] = S[j]; S[j] = tmp;
+  }
+  var out = [];
+  i = 0; j = 0;
+  for (var n = 0; n < dataBytes.length; n++) {
+    i = (i + 1) & 0xff;
+    j = (j + S[i]) & 0xff;
+    var tmp2 = S[i]; S[i] = S[j]; S[j] = tmp2;
+    out.push(dataBytes[n] ^ S[(S[i] + S[j]) & 0xff]);
+  }
+  return out;
+}
+function fme(tsId, encB64, isFirst) {
+  var suffix = isFirst ? "_0x48107a" : "undefined";
+  var keyB64 = bytesToB64(strToBytes(String(tsId) + suffix));
+  var keyStr = keyB64.split("").reverse().join("");
+  var keyBytes = strToBytes(keyStr);
+  var cipher = b64ToBytes(encB64);
+  if (!cipher.length || !keyBytes.length) return "";
+  var mid = rc4(keyBytes, cipher);
+  var plain = b64ToBytes(bytesToStr(mid));
+  if (!plain.length) return "";
+  return bytesToStr(plain);
+}
+function configDecrypt(blob, iframeAbs) {
+  try {
+    var m = String(iframeAbs || "").match(/^https?:\/\/[^\/]+([^?#]*)(\?[^#]*)?/);
+    var pathSearch = (m ? m[1] : "") + (m && m[2] ? m[2] : "");
+    var keyStr = bytesToB64(strToBytes(pathSearch)).substring(6, 22);
+    var keyB64 = bytesToB64(strToBytes(keyStr + "_0x59a0e4"));
+    var keyBytes = strToBytes(keyB64.split("").reverse().join(""));
+    var cipher = b64ToBytes(blob);
+    if (!cipher.length || !keyBytes.length) return null;
+    var plain = b64ToBytes(bytesToStr(rc4(keyBytes, cipher)));
+    if (!plain.length) return null;
+    return JSON.parse(bytesToStr(plain));
+  } catch (e) { return null; }
+}
+
+// ---------- 分类 v 号 ----------
+function parseVMap(html) {
+  var m = {};
+  var re = /\/(v\d+)\/category\/([a-z0-9\-]+)\//gi;
+  var mm;
+  while ((mm = re.exec(html || "")) !== null) {
+    var slug = mm[2].toLowerCase();
+    if (!m[slug]) m[slug] = mm[1];
+  }
+  return m;
+}
+async function getVMap(force) {
+  if (vMapCache && !force) return vMapCache;
+  var html = await getText(HOST + "/", HOST + "/");
+  vMapCache = parseVMap(html);
+  return vMapCache;
+}
+function vFor(slug, vmap) {
+  var s = String(slug || "").toLowerCase();
+  if (vmap && vmap[s]) return vmap[s];
+  return V_DEFAULT[s] || "";
+}
+
+// ---------- 列表解析 ----------
+function parseCards(html) {
+  var items = [];
+  if (!html) return items;
+  var seen = {};
+  var blocks = String(html).split(/thumb-block/);
+  for (var i = 1; i < blocks.length; i++) {
+    var b = blocks[i];
+    var hm = b.match(/href="(?:https?:\/\/[^"]*)?\/video\/([a-z0-9\-]+)\/?"/i);
+    if (!hm) continue;
+    var slug = hm[1].toLowerCase();
+    if (seen[slug]) continue;
+    seen[slug] = 1;
+    var cover = "";
+    var cm = b.match(/data-wpsrc="([^"]+)"/i) || b.match(/data-lazy-src="([^"]+)"/i) || b.match(/data-src="([^"]+)"/i) || b.match(/srcset="([^"\s,]+)/i) || b.match(/<img[^>]+src="([^"]+)"/i);
+    if (cm) cover = cm[1];
+    if (/^blob:|\.svg($|\?)/i.test(cover)) cover = "";
+    cover = absUrl(cover.replace(/&amp;/g, "&"), HOST);
+    var title = "";
+    var tm = b.match(/<a[^>]+title="([^"]+)"/i) || b.match(/<h3[^>]*>\s*<a[^>]*>([^<]+)<\/a>/i);
+    if (tm) title = stripTags(tm[1]);
+    var dur = "";
+    var dm = b.match(/video-duration[^>]*>([^<]+)</i);
+    if (dm) dur = t(dm[1]);
+    var link = HOST + "/video/" + slug + "/";
+    items.push({
+      id: "jx_" + slug,
+      type: "url",
+      mediaType: "movie",
+      title: title || slug.toUpperCase(),
+      posterPath: cover,
+      coverUrl: cover,
+      backdropPath: cover,
+      remark: dur,
+      description: "",
+      link: link
+    });
+  }
+  return items;
+}
+function errItem(msg) {
+  return [{ id: "err", type: "url", mediaType: "movie", title: msg || "加载失败，请稍后重试", posterPath: "", coverUrl: "", backdropPath: "", remark: "", description: "", link: "" }];
+}
+async function listFromUrl(url) {
+  var html = await getText(url, HOST + "/");
+  var items = parseCards(html);
+  return items.length ? items : errItem("暂时无法加载");
+}
+async function loadCategory(slug, page) {
+  var pg = Math.max(1, parseInt(page, 10) || 1);
+  var v = vFor(slug, null);
+  var url = HOST + "/" + v + "/category/" + slug + "/" + (pg > 1 ? "page/" + pg + "/" : "");
+  var html = await getText(url, HOST + "/");
+  var items = parseCards(html);
+  if (!items.length && pg === 1) {
+    var vmap2 = await getVMap(true);
+    var v2 = vFor(slug, vmap2);
+    if (v2 && v2 !== v) {
+      html = await getText(HOST + "/" + v2 + "/category/" + slug + "/", HOST + "/");
+      items = parseCards(html);
+    }
+  }
+  return items.length ? items : errItem("暂时无法加载");
+}
+async function loadLeak(p) { return loadCategory("uncensored-leaked", p && p.page); }
+async function loadLtx(p) { return loadCategory("decensored", p && p.page); }
+async function loadCensored(p) { return loadCategory("censored", p && p.page); }
+async function loadUncensored(p) { return loadCategory("uncensored", p && p.page); }
+async function loadAmateur(p) { return loadCategory("amateur", p && p.page); }
+async function loadRm(p) {
+  var pg = Math.max(1, parseInt(p && p.page, 10) || 1);
+  return listFromUrl(HOST + "/?s=reducing+mosaic" + (pg > 1 ? "&paged=" + pg : ""));
+}
+async function loadBigAss(p) {
+  var pg = Math.max(1, parseInt(p && p.page, 10) || 1);
+  return listFromUrl(HOST + "/tag/big-ass/" + (pg > 1 ? "page/" + pg + "/" : ""));
+}
+async function loadBigTits(p) {
+  var pg = Math.max(1, parseInt(p && p.page, 10) || 1);
+  return listFromUrl(HOST + "/tag/big-tits/" + (pg > 1 ? "page/" + pg + "/" : ""));
+}
+async function searchVideos(params) {
+  params = params || {};
+  var kw = t(params.keyword || params.wd || "");
+  if (!kw) return [];
+  var pg = Math.max(1, parseInt(params.page, 10) || 1);
+  return listFromUrl(HOST + "/?s=" + encodeURIComponent(kw) + (pg > 1 ? "&paged=" + pg : ""));
+}
+
+// ---------- 标签/片商索引（筛选小卡片）----------
+function taxCard(token, name) {
+  return { id: token, type: "url", mediaType: "movie", title: name, name: name, link: token, posterPath: "", coverUrl: "", backdropPath: "", remark: "", description: "" };
+}
+function taxPairs(html, re) {
+  var out = [];
+  var seen = {};
+  var m;
+  while ((m = re.exec(html || "")) !== null) {
+    var slug = m[1].toLowerCase();
+    var name = stripTags(m[2]);
+    if (!slug || !name || seen[slug]) continue;
+    seen[slug] = 1;
+    out.push({ slug: slug, name: name });
+    if (out.length >= 400) break;
+  }
+  return out;
+}
+async function loadTaxonomy() {
+  if (taxCache.tags && Date.now() - taxCache.ts < 30 * 60 * 1000) return taxCache;
+  try {
+    var th = await getText(HOST + "/tags/", HOST + "/");
+    var tags = taxPairs(th, /href="[^"]*\/tag\/([a-z0-9\-]+)\/"[^>]*>([^<]{1,40})</gi);
+    if (tags.length) taxCache.tags = tags;
+  } catch (e) { /* 回落 */ }
+  try {
+    var sh = await getText(HOST + "/studios/", HOST + "/");
+    var studios = taxPairs(sh, /href="[^"]*(\/v\d+\/studio\/[a-z0-9\-]+\/)"[^>]*>([^<]{1,40})</gi);
+    if (studios.length) taxCache.studios = studios;
+  } catch (e) { /* 回落 */ }
+  taxCache.ts = Date.now();
+  return taxCache;
+}
+async function loadTagIndex(params) {
+  var pg = Math.max(1, parseInt(params && params.page, 10) || 1);
+  var tax = await loadTaxonomy();
+  var arr = tax.tags || [{ slug: "big-tits", name: "Big Tits" }, { slug: "big-ass", name: "Big Ass" }, { slug: "creampie", name: "Creampie" }];
+  return arr.slice((pg - 1) * 60, pg * 60).map(function (x) { return taxCard("tag:" + x.slug, x.name); });
+}
+async function loadStudioIndex(params) {
+  var pg = Math.max(1, parseInt(params && params.page, 10) || 1);
+  var tax = await loadTaxonomy();
+  var arr = tax.studios || [{ slug: "/v38/studio/s1-no-1-style/", name: "S1 NO.1 Style" }, { slug: "/v38/studio/moodyz/", name: "MOODYZ" }];
+  return arr.slice((pg - 1) * 60, pg * 60).map(function (x) { return taxCard("studio:" + x.slug, x.name); });
+}
+async function taxWorksFor(token, page) {
+  var tk = String(token || "");
+  var pg = Math.max(1, parseInt(page, 10) || 1);
+  if (tk.indexOf("tag:") === 0) return listFromUrl(HOST + "/tag/" + tk.slice(4) + "/" + (pg > 1 ? "page/" + pg + "/" : ""));
+  if (tk.indexOf("studio:") === 0) {
+    var sp = tk.slice(7);
+    if (sp.charAt(0) !== "/") sp = "/v38/studio/" + sp + "/";
+    return listFromUrl(HOST + sp + (pg > 1 ? "page/" + pg + "/" : ""));
+  }
+  if (tk.indexOf("cat:") === 0) return loadCategory(tk.slice(4), pg);
+  if (tk.indexOf("actor:") === 0) return searchVideos({ keyword: tk.slice(6), page: pg });
+  return searchVideos({ keyword: tk, page: pg });
+}
+async function loadList(params) {
+  params = params || {};
+  var token = params.peopleId || params.genreId || params.url || params.link || params.id || "";
+  token = String(token || "");
+  if (!token) return loadCategory("censored", params.page);
+  if (token.indexOf("tag:") === 0 || token.indexOf("studio:") === 0 || token.indexOf("cat:") === 0 || token.indexOf("actor:") === 0) {
+    return taxWorksFor(token, params.page);
+  }
+  return loadCategory("censored", params.page);
+}
+
+// ---------- 播放解析 ----------
+async function postPlayApi(detailUrl, body) {
+  var apiUrl = HOST + "/api/play/";
+  try {
+    var res = await Widget.http.post(apiUrl, body, {
+      headers: {
+        "User-Agent": UA,
+        "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+        "Referer": detailUrl,
+        "Origin": HOST,
+        "X-Requested-With": "XMLHttpRequest"
+      },
+      timeout: 20000
+    });
+    var raw = bodyOf(res);
+    var j = raw ? JSON.parse(raw) : null;
+    if (j && j.status === true && j.data) return j;
+  } catch (e) { /* 落中转 POST */ }
+  try {
+    var res2 = await Widget.http.post("https://f4-sess-acme-a76e1.vercel.app/api/jpost?u=" + encodeURIComponent(apiUrl), body, {
+      headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "x-ref": detailUrl },
+      timeout: 20000
+    });
+    var raw2 = bodyOf(res2);
+    var j2 = raw2 ? JSON.parse(raw2) : null;
+    if (j2 && j2.status === true && j2.data) return j2;
+  } catch (e) { /* 无中转 */ }
+  return null;
+}
+async function fetchIframeHtml(iframeAbs, detailUrl) {
+  var h1 = await httpGet(iframeAbs, { "User-Agent": UA, "Referer": detailUrl, "Accept": "text/html,application/xhtml+xml,*/*;q=0.8" }, 20000);
+  if (h1 && h1.indexOf("data-config") >= 0) return h1;
+  var h2 = await httpGet("https://f4-sess-acme-a76e1.vercel.app/api/dfetch?u=" + encodeURIComponent(iframeAbs), { "User-Agent": UA }, 20000);
+  if (h2 && h2.indexOf("data-config") >= 0) return h2;
+  return "";
+}
+// Streamtape get_video 跟跳到最终 tapecontent（手动跟跳）
+async function resolveStreamtape(file) {
+  if (!/streamtape\.com\/get_video/i.test(file)) return file;
+  var cur = file;
+  for (var hop = 0; hop < 4; hop++) {
+    try {
+      var res = await Widget.http.get(cur, { headers: { "User-Agent": UA, "Referer": "https://streamtape.com/" }, timeout: 15000 });
+      if (!res) break;
+      var hh = res.headers || {};
+      var loc = hh.location || hh.Location || "";
+      var status = res.status != null ? res.status : (res.statusCode || 0);
+      if (loc && status >= 300 && status < 400) {
+        try { cur = new URL(loc, cur).href; } catch (e) { break; }
+        continue;
+      }
+      break;
+    } catch (e) { break; }
+  }
+  return cur;
+}
+async function resolveEp(detailUrl, tsId, token, ep) {
+  var body = "sources=" + encodeURIComponent(token) + "&ep=" + ep + "&ver=2";
+  var resp = await postPlayApi(detailUrl, body);
+  if (!resp) return [];
+  var iframeUrl = fme(tsId, String(resp.data), false);
+  if (!iframeUrl) return [];
+  var iframeAbs = absUrl(iframeUrl, HOST);
+  if (/\.(m3u8|mp4)(\?[^"'<>\s]*)?$/i.test(iframeAbs)) {
+    return [{ name: "正片", url: iframeAbs, type: /\.m3u8/i.test(iframeAbs) ? "hls" : "mp4" }];
+  }
+  var iframeHtml = await fetchIframeHtml(iframeAbs, detailUrl);
+  var bm = iframeHtml.match(/data-config="([^"]+)"/);
+  var blob = bm ? bm[1] : "";
+  if (blob) {
+    var cfg = configDecrypt(blob, iframeAbs);
+    if (cfg && cfg.src) {
+      try {
+        var sources = JSON.parse(bytesToStr(b64ToBytes(String(cfg.src))));
+        var lines = [];
+        for (var i = 0; i < (sources || []).length; i++) {
+          var it = sources[i];
+          if (!it || !it.file) continue;
+          var file = String(it.file).replace(/\\\//g, "/");
+          var type = t(it.type || "").toLowerCase();
+          var isMp4 = type === "mp4" || /\.mp4(\?|$)/i.test(file) || /streamtape\.com\/get_video/i.test(file);
+          if (isMp4) file = await resolveStreamtape(file);
+          var label = t(it.label || "");
+          lines.push({ name: label && label !== "auto" ? label : (isMp4 ? "MP4" : "HLS"), url: file, type: isMp4 ? "mp4" : "hls" });
+        }
+        if (lines.length) return lines;
+      } catch (e) { /* 落空 */ }
+    }
+  }
+  return [];
+}
+function parseScenes(html) {
+  var scenes = [];
+  var re = /<a[^>]+index="(\d+)"[^>]*>([^<]*)<\/a>/gi;
+  var m;
+  var seg = String(html || "");
+  var si = seg.indexOf('id="scenes"');
+  if (si < 0) si = seg.indexOf("id='scenes'");
+  if (si >= 0) seg = seg.slice(si, si + 8000);
+  while ((m = re.exec(seg)) !== null) {
+    var idx = parseInt(m[1], 10);
+    if (idx >= 1) scenes.push({ ep: idx, name: stripTags(m[2]) });
+  }
+  return scenes;
+}
+async function resolvePlay(detailUrl, html) {
+  var idm = String(html || "").match(/data-ts-id="([^"]+)"/);
+  var lvm = String(html || "").match(/data-ts-live="([^"]+)"/);
+  var tsId = idm ? idm[1] : "";
+  var tsLive = lvm ? lvm[1] : "";
+  if (!tsId || !tsLive) return [];
+  var token = fme(tsId, tsLive, true);
+  if (!token) return [];
+  var scenes = parseScenes(html);
+  var rows = [];
+  if (scenes.length > 1) {
+    var picked = scenes.slice(0, 6);
+    for (var i = 0; i < picked.length; i++) {
+      var lines = await resolveEp(detailUrl, tsId, token, picked[i].ep);
+      for (var j = 0; j < lines.length; j++) {
+        rows.push({ name: (picked[i].name || ("场景" + picked[i].ep)) + "·" + lines[j].name, url: lines[j].url, type: lines[j].type, ep: picked[i].ep, idx: rows.length });
+      }
+    }
+    return rows;
+  }
+  var lines1 = await resolveEp(detailUrl, tsId, token, 1);
+  for (var k = 0; k < lines1.length; k++) {
+    rows.push({ name: lines1[k].name, url: lines1[k].url, type: lines1[k].type, ep: 1, idx: k });
+  }
+  return rows;
+}
+function relayUrl(slug, ep, idx) {
+  return JX_RELAY + "?slug=" + encodeURIComponent(slug) + "&ep=" + (ep || 1) + "&idx=" + (idx || 0);
+}
+function rowsToEpisodes(rows, slug) {
+  var eps = [];
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    var isHls = r.type === "hls" || /\.m3u8(\?|$)/i.test(r.url);
+    eps.push({
+      id: "jx:" + slug + "@" + (r.ep || 1) + "@" + (r.idx || 0),
+      type: "url",
+      title: r.name || (isHls ? "HLS" : "MP4"),
+      videoUrl: isHls ? relayUrl(slug, r.ep, r.idx) : r.url,
+      playerType: "system",
+      seasonNumber: 1,
+      episodeNumber: i + 1,
+      customHeaders: { "User-Agent": UA, "Referer": isHls ? HOST + "/" : "https://streamtape.com/" }
+    });
+  }
+  if (!eps.length && slug) {
+    eps.push({
+      id: "jx:" + slug + "@1@0",
+      type: "url",
+      title: "正片",
+      videoUrl: relayUrl(slug, 1, 0),
+      playerType: "system",
+      seasonNumber: 1,
+      episodeNumber: 1,
+      customHeaders: { "User-Agent": UA, "Referer": HOST + "/" }
+    });
+  }
+  return eps;
+}
+
+// ---------- 详情 ----------
+function metaOf(html, prop) {
+  var m = String(html || "").match(new RegExp('property="' + prop + '"[^>]*content="([^"]*)"', "i")) ||
+    String(html || "").match(new RegExp('content="([^"]*)"[^>]*property="' + prop + '"', "i"));
+  return m ? stripTags(m[1]) : "";
+}
+function taxLinks(html, kind) {
+  var out = [];
+  var seen = {};
+  var re = new RegExp('href="[^"]*/' + kind + '/([a-z0-9\\-]+)/"[^>]*>([^<]{1,40})<', "gi");
+  var m;
+  while ((m = re.exec(html || "")) !== null) {
+    var slug = m[1].toLowerCase();
+    var name = stripTags(m[2]);
+    if (!slug || !name || seen[slug]) continue;
+    if (/^ALL /i.test(name)) continue;
+    seen[slug] = 1;
+    out.push({ slug: slug, name: name });
+  }
+  return out;
+}
+async function loadDetail(link) {
+  var url = "";
+  if (typeof link === "string") url = link;
+  else if (link && typeof link === "object") url = link.link || link.url || link.id || "";
+  url = String(url || "");
+  // AVDB 回落：外来链接按番号现搜现解，无精确匹配回空
+  if (url && url.indexOf("javxxx.me") < 0 && url.indexOf("jx:") !== 0) {
+    var code = extractCode(url);
+    if (!code) return null;
+    var found = await searchByCode(code);
+    if (!found) return null;
+    url = found;
+  }
+  var slugM = url.match(/\/video\/([a-z0-9\-]+)/i) || url.match(/^jx:([a-z0-9\-]+)/i);
+  var slug = slugM ? slugM[1].toLowerCase() : "";
+  if (!slug) {
+    var code2 = extractCode(url);
+    if (code2) {
+      var f2 = await searchByCode(code2);
+      if (f2) { url = f2; slug = (f2.match(/\/video\/([a-z0-9\-]+)/i) || [])[1] || ""; }
+    }
+  }
+  if (!slug) return null;
+  var detailUrl = HOST + "/video/" + slug + "/";
+  var html = await getText(detailUrl, HOST + "/");
+  if (!html) return null;
+  var title = metaOf(html, "og:title") || stripTags((html.match(/<h1[^>]*>([\s\S]{0,200}?)<\/h1>/i) || [])[1] || "") || slug.toUpperCase();
+  var cover = absUrl(metaOf(html, "og:image"), HOST);
+  var desc = metaOf(html, "og:description");
+  var dtext = stripTags((html.match(/movie-description[\s\S]{0,3000}/) || [""])[0] || "");
+  var codeM = dtext.match(/Code:\s*([A-Za-z0-9\-]+)/i);
+  var dateM = dtext.match(/Date:\s*([0-9\-]+)/i);
+  var starM = dtext.match(/Pornstars:\s*(.+?)(?=\s(?:Tags|Studio|Code|Date|Time|Category|Categories|Director):|$)/i);
+  var stars = [];
+  if (starM) {
+    stars = starM[1].split(/[,、]/).map(function (x) { return t(x); }).filter(Boolean).slice(0, 8);
+  }
+  var cats = taxLinks(html, "category");
+  var tags = taxLinks(html, "tag");
+  var studios = taxLinks(html, "studio");
+  var genreItems = [];
+  cats.forEach(function (x) { genreItems.push({ id: "cat:" + x.slug, title: x.name, link: "cat:" + x.slug }); });
+  studios.forEach(function (x) { genreItems.push({ id: "studio:" + x.slug, title: x.name, link: "studio:" + x.slug }); });
+  tags.slice(0, 20).forEach(function (x) { genreItems.push({ id: "tag:" + x.slug, title: x.name, link: "tag:" + x.slug }); });
+  var peoples = stars.map(function (nm) { return { id: "actor:" + nm, title: nm, name: nm, link: "actor:" + nm, role: "演员" }; });
+  var rows = await resolvePlay(detailUrl, html);
+  var eps = rowsToEpisodes(rows, slug);
+  var related = parseCards(html).filter(function (x) { return x.id !== "jx_" + slug; }).slice(0, 12);
+  var metaLines = [];
+  if (codeM) metaLines.push("番号：" + codeM[1].toUpperCase());
+  if (dateM) metaLines.push("发行：" + dateM[1]);
+  if (stars.length) metaLines.push("演员：" + stars.join("、"));
+  if (studios.length) metaLines.push("片商：" + studios.map(function (x) { return x.name; }).join("、"));
+  return {
+    id: detailUrl,
+    type: "detail",
+    mediaType: "movie",
+    title: title,
+    link: detailUrl,
+    posterPath: cover,
+    coverUrl: cover,
+    backdropPath: cover,
+    description: (metaLines.join("\n") + (desc ? "\n" + desc : "")).trim(),
+    releaseDate: dateM ? dateM[1] : "",
+    genres: genreItems,
+    peoples: peoples,
+    episodes: eps,
+    seasons: [{ seasonNumber: 1, title: "线路", name: "线路", episodes: eps }],
+    relatedItems: related
+  };
+}
+function extractCode(s) {
+  var str = String(s || "").toUpperCase();
+  var m = str.match(/FC2(?:-?PPV)?-?(\d{5,8})/);
+  if (m) return "FC2-PPV-" + m[1];
+  m = str.match(/\b([A-Z]{2,10})-(\d{2,8}[A-Z]?)\b/);
+  if (m) return m[1] + "-" + m[2];
+  m = str.match(/\/([A-Z]{2,10})(\d{3,5})\b/);
+  if (m) return m[1] + "-" + m[2];
+  return "";
+}
+async function searchByCode(code) {
+  var items = await searchVideos({ keyword: code, page: 1 });
+  var want = code.toLowerCase().replace(/[^a-z0-9]/g, "");
+  for (var i = 0; i < items.length; i++) {
+    var sl = (items[i].link.match(/\/video\/([a-z0-9\-]+)/i) || [])[1] || "";
+    if (sl.replace(/[^a-z0-9]/g, "") === want) return items[i].link;
+  }
+  return "";
+}
+
+// ---------- 播放（点播现铸）----------
+async function loadResource(link) {
+  var id = "";
+  if (typeof link === "string") id = link;
+  else if (link && typeof link === "object") id = link.id || link.link || link.url || "";
+  id = String(id || "");
+  var m = id.match(/jx:([a-z0-9\-]+)@(\d+)@(\d+)/i);
+  if (!m) {
+    // 外来链接：按番号回落
+    var code = extractCode(id);
+    if (!code) return [];
+    var found = await searchByCode(code);
+    if (!found) return [];
+    var d = await loadDetail(found);
+    return d ? d.episodes : [];
+  }
+  var slug = m[1].toLowerCase();
+  var wantEp = parseInt(m[2], 10) || 1;
+  var wantIdx = parseInt(m[3], 10) || 0;
+  var detailUrl = HOST + "/video/" + slug + "/";
+  var html = await getText(detailUrl, HOST + "/");
+  var rows = html ? await resolvePlay(detailUrl, html) : [];
+  var eps = rowsToEpisodes(rows, slug);
+  var picked = null;
+  for (var i = 0; i < eps.length; i++) {
+    if (eps[i].id === id) { picked = eps[i]; break; }
+  }
+  if (!picked) picked = eps[wantIdx] || eps[0];
+  return picked ? [picked] : [];
+}
