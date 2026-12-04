@@ -683,9 +683,9 @@
       "title": "JavXXX",
       "description": "JavXXX：无码流出、减码、LTX、巨尻、巨臀、大屁股、巨乳、演员及全站分类/标签/片商",
       "requiredVersion": "0.0.1",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javxxx_1.1.1.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javxxx_1.1.2.js"
     },
     {
       "id": "lai_jinguo",
