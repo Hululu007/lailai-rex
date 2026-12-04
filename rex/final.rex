@@ -395,9 +395,9 @@
       "title": "黑料不打烊",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_hlbdy_1.0.3.js"
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_hlbdy_1.0.4.js"
     },
     {
       "id": "lai_hohoj",
