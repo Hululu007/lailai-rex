@@ -152,9 +152,9 @@
       "title": "91成人短剧",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "2.0.8",
+      "version": "2.0.9",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_91duanju_2.0.8.js"
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_91duanju_2.0.9.js"
     },
     {
       "id": "lai_hl818",
