@@ -701,9 +701,9 @@
       "title": "聚合短剧",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_juheduanju_1.0.2.js"
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_juheduanju_1.0.3.js"
     },
     {
       "id": "lai_kanav",
