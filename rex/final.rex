@@ -472,6 +472,15 @@
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_jasex_1.0.15.js"
     },
     {
+      "id": "lai_japanwhores",
+      "title": "Japan-Whores",
+      "description": "Japan-Whores（japan-whores.com）：最新、热门、高分与 53 个分类筛选，详情带分类点按与相关作品",
+      "requiredVersion": "0.0.1",
+      "version": "1.0.0",
+      "author": "lai",
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_japanwhores_1.0.0.js"
+    },
+    {
       "id": "lai_javdo",
       "title": "jav.do",
       "description": "jav.do：最新/Reducing Mosaic/多类型，详情现解站方 resolve、单档 MP4 直链",
