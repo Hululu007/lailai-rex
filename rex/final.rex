@@ -809,9 +809,9 @@
       "title": "NJAV",
       "description": "njav.com：JAV 在线，栏目/厂牌/题材齐全，helvid 签名 HLS 播放，详情解析播单按真实档位分集（1080p/720p/480p/360p）",
       "requiredVersion": "0.0.1",
-      "version": "1.0.10",
+      "version": "1.0.12",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_njav_1.0.10.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_njav_1.0.12.js"
     },
     {
       "id": "lai_njavtv",
