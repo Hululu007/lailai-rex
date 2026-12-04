@@ -908,9 +908,9 @@
       "title": "porn吃瓜网",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_porncgw_1.0.6.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_porncgw_1.0.7.js"
     },
     {
       "id": "lai_ppp",
