@@ -341,9 +341,9 @@
       "title": "橙果短剧",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_chengguo_1.0.2.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_chengguo_1.0.3.js"
     },
     {
       "id": "lai_chineseav3",
@@ -701,9 +701,9 @@
       "title": "聚合短剧",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "1.0.5",
+      "version": "1.0.7",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_juheduanju_1.0.5.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_juheduanju_1.0.7.js"
     },
     {
       "id": "lai_kanav",
@@ -1070,9 +1070,9 @@
       "title": "星梦ASMR",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_xingmengasmr_1.0.0.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_xingmengasmr_1.0.1.js"
     },
     {
       "id": "lai_xnxx",
