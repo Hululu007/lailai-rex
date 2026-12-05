@@ -152,9 +152,9 @@
       "title": "91成人短剧",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "2.0.11",
+      "version": "2.0.12",
       "author": "",
-      "url": "https://ghfast.top/https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_91duanju_2.0.11.js"
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_91duanju_2.0.12.js"
     },
     {
       "id": "lai_hl818",
@@ -701,9 +701,9 @@
       "title": "聚合短剧",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "author": "",
-      "url": "https://ghfast.top/https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_juheduanju_1.0.10.js"
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_juheduanju_1.0.11.js"
     },
     {
       "id": "lai_kanav",
