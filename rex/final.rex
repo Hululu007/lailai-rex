@@ -8,9 +8,9 @@
       "title": "MissAV_ovo",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "4.0.8",
+      "version": "4.0.9",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/MissAV_ovo_4.0.8.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/MissAV_ovo_4.0.9.js"
     },
     {
       "id": "123av_makka_play",
