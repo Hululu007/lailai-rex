@@ -818,9 +818,9 @@
       "title": "NJAVTV",
       "description": "NJAVTV（njavtv.com）：最近更新、新作上市、无码流出、大屁股、巨乳、中文字幕、热门、类型筛选与各厂牌，详情带女优/类型点按，1080p/720p 可选",
       "requiredVersion": "0.0.1",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_njavtv_1.0.0.js"
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_njavtv_1.0.1.js"
     },
     {
       "id": "lai_noodle",
