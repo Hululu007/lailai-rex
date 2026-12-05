@@ -152,9 +152,9 @@
       "title": "91成人短剧",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "2.0.9",
+      "version": "2.0.10",
       "author": "",
-      "url": "https://ghfast.top/https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_91duanju_2.0.9.js"
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_91duanju_2.0.10.js"
     },
     {
       "id": "lai_hl818",
@@ -431,9 +431,9 @@
       "title": "黄果短剧",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "1.0.7",
+      "version": "1.0.8",
       "author": "",
-      "url": "https://ghfast.top/https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_huangguo_1.0.7.js"
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_huangguo_1.0.8.js"
     },
     {
       "id": "lai_huangvideo2",
@@ -470,15 +470,6 @@
       "version": "1.0.15",
       "author": "",
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_jasex_1.0.15.js"
-    },
-    {
-      "id": "lai_japanwhores",
-      "title": "Japan-Whores",
-      "description": "Japan-Whores（japan-whores.com）：最新、热门、高分与 53 个分类筛选，详情带分类点按与相关作品",
-      "requiredVersion": "0.0.1",
-      "version": "1.0.0",
-      "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_japanwhores_1.0.0.js"
     },
     {
       "id": "lai_javdo",
@@ -710,9 +701,9 @@
       "title": "聚合短剧",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "1.0.8",
+      "version": "1.0.9",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_juheduanju_1.0.8.js"
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_juheduanju_1.0.9.js"
     },
     {
       "id": "lai_kanav",
