@@ -647,9 +647,9 @@
       "title": "JavRate",
       "description": "JavRate（javrate.com）：最新更新/無碼破解/巨尻/巨乳 + 日本A片/無碼A片/國產AV + 601 关键词筛选，详情出 1080p/720p/自适应三集，点集直接播对应变体",
       "requiredVersion": "0.0.1",
-      "version": "1.0.20",
+      "version": "1.0.21",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javrate_1.0.20.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javrate_1.0.21.js"
     },
     {
       "id": "lai_javshujin",
