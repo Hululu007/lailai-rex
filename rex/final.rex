@@ -1169,9 +1169,9 @@
       "title": "禁片天堂",
       "description": "禁片天堂（jptt.tv）：最新发行/马赛克破坏版/巨尻/爱美臀等分类，演员筛选小卡片",
       "requiredVersion": "0.0.1",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_jptt_1.0.0.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_jptt_1.0.1.js"
     }
   ]
 }
