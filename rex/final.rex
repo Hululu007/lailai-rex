@@ -1021,15 +1021,6 @@
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_supjav_3.0.13.js"
     },
     {
-      "id": "lai_tiktvod",
-      "title": "tiktok成人版",
-      "description": "tiktok成人版（tiktvod01.xyz）：国产传媒、日本AV、无码视频、中文字幕，详情带分类点按与相关作品",
-      "requiredVersion": "0.0.1",
-      "version": "1.0.0",
-      "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_tiktvod_1.0.0.js"
-    },
-    {
       "id": "lai_taiav",
       "title": "Taiav",
       "description": "",
@@ -1037,6 +1028,15 @@
       "version": "1.0.3",
       "author": "",
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_taiav_1.0.3.js"
+    },
+    {
+      "id": "lai_tiktvod",
+      "title": "tiktok成人版",
+      "description": "tiktok成人版（tiktvod01.xyz）：国产传媒、日本AV、无码视频、中文字幕，详情带分类点按与相关作品",
+      "requiredVersion": "0.0.1",
+      "version": "1.0.0",
+      "author": "lai",
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_tiktvod_1.0.0.js"
     },
     {
       "id": "lai_tinyav",
