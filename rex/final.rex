@@ -1061,9 +1061,9 @@
       "title": "Uu视频",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_uu_video_1.0.5.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_uu_video_1.0.6.js"
     },
     {
       "id": "lai_xingmengasmr",
