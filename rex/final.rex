@@ -1066,15 +1066,6 @@
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_uu_video_1.0.5.js"
     },
     {
-      "id": "lai_wukong",
-      "title": "悟空传媒",
-      "description": "悟空传媒：MacCMS 站，首页最新/4 排行榜 + 40 视频分类/88 标签筛选，带门页过门，线路 m3u8 直播",
-      "requiredVersion": "0.0.1",
-      "version": "1.0.2",
-      "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_wukong_1.0.2.js"
-    },
-    {
       "id": "lai_xingmengasmr",
       "title": "星梦ASMR",
       "description": "",
