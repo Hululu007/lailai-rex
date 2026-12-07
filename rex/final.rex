@@ -665,9 +665,9 @@
       "title": "Javtiful",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "1.0.7",
+      "version": "1.0.8",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javtiful_1.0.7.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javtiful_1.0.8.js"
     },
     {
       "id": "lai_javtubs",
@@ -1034,9 +1034,9 @@
       "title": "ToJav",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "1.0.9",
+      "version": "1.0.10",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_tojav_1.0.9.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_tojav_1.0.10.js"
     },
     {
       "id": "lai_topjav",
