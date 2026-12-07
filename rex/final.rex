@@ -188,9 +188,9 @@
       "title": "Hanime1",
       "description": "Hanime1：最新上市/LTX破解/無碼/裏番等 15 分类，类型/标签/排序/时长筛选，真实分辨率档位",
       "requiredVersion": "0.0.1",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_hanime1_1.0.0.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_hanime1_1.0.1.js"
     },
     {
       "id": "lai_hl818",
