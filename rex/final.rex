@@ -1084,6 +1084,15 @@
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_uu_video_1.0.9.js"
     },
     {
+      "id": "lai_viralxxxporn",
+      "title": "ViralXXXPorn",
+      "description": "ViralXXXPorn：最新更新/热门/高分 + 分类/模特筛选，1080p/720p 清晰度可选",
+      "requiredVersion": "0.0.1",
+      "version": "1.0.0",
+      "author": "",
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_viralxxxporn_1.0.0.js"
+    },
+    {
       "id": "lai_xingmengasmr",
       "title": "星梦ASMR",
       "description": "",
