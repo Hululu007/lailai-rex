@@ -26,10 +26,10 @@
       "title": "KankuX",
       "description": "KankuX：最新 + 无码破解 + 分类筛选，HLS 真实档位可选",
       "author": "lai",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "requiredVersion": "0.0.1",
       "site": "https://kankux.com",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_kankux_1.0.0.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_kankux_1.0.1.js"
     },
     {
       "id": "lai_supjav",
@@ -1108,9 +1108,9 @@
       "title": "ViralXXXPorn",
       "description": "ViralXXXPorn：最新更新/热门/高分 + 分类/模特筛选，1080p/720p 清晰度可选",
       "requiredVersion": "0.0.1",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_viralxxxporn_1.0.0.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_viralxxxporn_1.0.1.js"
     },
     {
       "id": "lai_xingmengasmr",
