@@ -504,9 +504,9 @@
       "title": "jav.do",
       "description": "jav.do：最新/Reducing Mosaic/多类型，详情现解站方 resolve、单档 MP4 直链",
       "requiredVersion": "0.0.1",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javdo_1.0.10.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javdo_1.0.11.js"
     },
     {
       "id": "lai_javcc",
@@ -691,11 +691,11 @@
     {
       "id": "lai_javshujin",
       "title": "Javshujin",
-      "description": "Javshujin（javshujin.com）：JAV 全长高清，最新/有碼/英字/減碼 4 个分类 + 18 个标签筛选，详情 videplay 解包直交多档 m3u8（1080p/720p/480p/360p 有几档出几档）",
+      "description": "Javshujin（javshujin.com）：JAV 全长高清，最新/有碼/英字/減碼/女優/自慰/中出/巨乳/人妻/熟女/出軌/標籤/廠商 13 个分类，女優/標籤/廠商各自带筛选卡（女優默认波多野結衣），详情 videplay 解包直交多档 m3u8（1080p/720p/480p/360p 有几档出几档）",
       "requiredVersion": "0.0.1",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javshujin_1.0.3.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javshujin_1.0.4.js"
     },
     {
       "id": "lai_javtiful",
