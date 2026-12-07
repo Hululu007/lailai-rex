@@ -629,9 +629,9 @@
       "title": "JavPlayer",
       "description": "JavPlayer（javplayer.org）：最新/减码/巨乳等分类，详情 POST 取线走 site-fetch 与已部署 sextb-hls Worker",
       "requiredVersion": "0.0.1",
-      "version": "1.0.13",
+      "version": "1.0.14",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javplayer_1.0.13.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javplayer_1.0.14.js"
     },
     {
       "id": "lai_javportals",
