@@ -175,6 +175,15 @@
       "url": "https://ghfast.top/https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_91duanju_2.0.12.js"
     },
     {
+      "id": "lai_hanime1",
+      "title": "Hanime1",
+      "description": "Hanime1：最新上市/LTX破解/無碼/裏番等 15 分类，类型/标签/排序/时长筛选，真实分辨率档位",
+      "requiredVersion": "0.0.1",
+      "version": "1.0.0",
+      "author": "lai",
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_hanime1_1.0.0.js"
+    },
+    {
       "id": "lai_hl818",
       "title": "818黑料网",
       "description": "818黑料网：今日吃瓜、热门大瓜、AI短剧、每日大赛等分类，封面走解密代理，播放走中转",
@@ -506,6 +515,15 @@
       "version": "1.0.7",
       "author": "lai",
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javday_1.0.7.js"
+    },
+    {
+      "id": "lai_javdock",
+      "title": "JavDock",
+      "description": "JavDock：无码流出/无码破解/无码/中文字幕/巨尻/大屁股/巨乳/有码/素人/标签/片商/女优，Streamtape 解析播放",
+      "requiredVersion": "0.0.1",
+      "version": "1.0.0",
+      "author": "lai",
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javdock_1.0.0.js"
     },
     {
       "id": "lai_javfeed",
