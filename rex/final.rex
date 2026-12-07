@@ -373,13 +373,13 @@
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_chineseav3_1.0.6.js"
     },
     {
-      "id": "lai_spankbang",
+      "id": "lai_eporner",
       "title": "Eporner",
       "description": "",
       "requiredVersion": "0.0.1",
       "version": "1.0.5",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_spankbang_1.0.5.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_eporner_1.0.5.js"
     },
     {
       "id": "lai_ero",
