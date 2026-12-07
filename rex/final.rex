@@ -853,11 +853,11 @@
     {
       "id": "lai_njav",
       "title": "NJAV",
-      "description": "njav.com：JAV 在线，栏目/厂牌/题材齐全，helvid 签名 HLS 播放，详情解析播单按真实档位分集（1080p/720p/480p/360p）",
+      "description": "njav.com：JAV 在线，最新更新/新片发布/无码流出/大屁股/巨尻/巨乳/栏目/厂牌/题材，helvid 签名 HLS 播放，详情解析播单按真实档位分集（1080p/720p/480p/360p）",
       "requiredVersion": "0.0.1",
-      "version": "1.0.12",
+      "version": "1.0.13",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_njav_1.0.12.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_njav_1.0.13.js"
     },
     {
       "id": "lai_njavtv",
