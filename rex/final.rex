@@ -22,6 +22,15 @@
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/123av_new_4.1.4.js"
     },
     {
+      "id": "lai_supjav",
+      "title": "SupJav",
+      "description": "SupJav（supjav.xxx）：最新/热门/无码流出/大屁股/巨乳/有码/无码/英文字幕/国产AV 等 35 个分类，upload18 解析播放",
+      "requiredVersion": "0.0.1",
+      "version": "3.1.1",
+      "author": "lai",
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_supjav_3.1.1.js"
+    },
+    {
       "id": "lai_sextb",
       "title": "SexTB",
       "description": "SexTB：最新/LTX/无码流出/减码/大屁股/巨乳/演员+其余36类共43个分类，演员配89位女优筛选、最新取站方首页全部片，线路可选（F4/SW/DD/FL/ST），详情页预解全部线路、每线探活带分辨率、播放设备侧直发 ajax（站方封 Cloudflare，Worker /ajax 已死），F4 走 Worker /f4",
@@ -1010,15 +1019,6 @@
       "version": "1.0.1",
       "author": "",
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_stripchat_1.0.1.js"
-    },
-    {
-      "id": "lai_supjav",
-      "title": "SupJav",
-      "description": "SupJav（supjav.xxx）：最新/热门/无码流出/大屁股/巨乳/有码/无码/英文字幕/国产AV 等 35 个分类，upload18 解析播放",
-      "requiredVersion": "0.0.1",
-      "version": "3.1.1",
-      "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_supjav_3.1.1.js"
     },
     {
       "id": "lai_taiav",
