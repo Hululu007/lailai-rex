@@ -764,9 +764,9 @@
       "title": "Korean BJ",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_koreanbj_1.0.4.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_koreanbj_1.0.5.js"
     },
     {
       "id": "lai_lissav",
