@@ -22,6 +22,16 @@
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/123av_new_4.1.4.js"
     },
     {
+      "id": "lai_kankux",
+      "title": "KankuX",
+      "description": "KankuX：最新 + 无码破解 + 分类筛选，HLS 真实档位可选",
+      "author": "lai",
+      "version": "1.0.0",
+      "requiredVersion": "0.0.1",
+      "site": "https://kankux.com",
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_kankux_1.0.0.js"
+    },
+    {
       "id": "lai_supjav",
       "title": "SupJav",
       "description": "SupJav（supjav.xxx）：最新/热门/无码流出/大屁股/巨乳/有码/无码/英文字幕/国产AV 等 35 个分类，upload18 解析播放",
