@@ -316,7 +316,7 @@
       "requiredVersion": "0.0.1",
       "version": "1.0.1",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_bestjavporn_1.0.1.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_bestjavporn_1.0.2.js"
     },
     {
       "id": "lai_bigbuttshub",
@@ -586,7 +586,7 @@
       "requiredVersion": "0.0.1",
       "version": "1.0.1",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javhdporn_1.0.1.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javhdporn_1.0.2.js"
     },
     {
       "id": "lai_javhdtoday",
