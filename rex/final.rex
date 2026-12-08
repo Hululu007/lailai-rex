@@ -1081,9 +1081,9 @@
       "title": "SpankBang",
       "description": "SpankBang 视频源（真实分辨率线 + 分类筛选）",
       "requiredVersion": "0.0.1",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_spankbang_1.0.0.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_spankbang_1.0.1.js"
     },
     {
       "id": "lai_stripchat",
