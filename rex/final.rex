@@ -785,7 +785,7 @@
       "requiredVersion": "0.0.1",
       "version": "1.0.6",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_lissav_1.0.6.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_lissav_1.0.7.js"
     },
     {
       "id": "lai_madouai",
