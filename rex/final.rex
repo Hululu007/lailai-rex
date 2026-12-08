@@ -26,9 +26,9 @@
       "title": "SupJav",
       "description": "SupJav（supjav.xxx）：最新/热门/无码流出/大屁股/巨乳/有码/无码/英文字幕/国产AV 等 35 个分类，upload18 解析播放",
       "requiredVersion": "0.0.1",
-      "version": "3.1.1",
+      "version": "3.1.2",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_supjav_3.1.1.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_supjav_3.1.2.js"
     },
     {
       "id": "lai_sextb",
