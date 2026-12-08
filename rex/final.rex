@@ -107,9 +107,9 @@
       "title": "18AV",
       "description": "18AV：6 域名 failover，7 顶级 + 1005 筛选卡片，详情页 AES 解密取 play.php，点播现取 m3u8",
       "requiredVersion": "0.0.1",
-      "version": "1.0.7",
+      "version": "1.0.8",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_18av_1.0.7.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_18av_1.0.8.js"
     },
     {
       "id": "lai_24jav",
