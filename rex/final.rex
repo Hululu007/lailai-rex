@@ -1008,10 +1008,10 @@
       "title": "PornAVHD",
       "description": "PornAVHD：最新/热门/最多观看/最长 + 分类/演员筛选，HLS 真实档位可选",
       "author": "lai",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "requiredVersion": "0.0.1",
       "site": "https://pornavhd.com",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_pornavhd_1.0.2.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_pornavhd_1.0.3.js"
     },
     {
       "id": "lai_porncgw",
