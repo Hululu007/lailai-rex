@@ -368,9 +368,9 @@
       "title": "橙果短剧",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_chengguo_1.0.3.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_chengguo_1.0.4.js"
     },
     {
       "id": "lai_chineseav3",
@@ -638,9 +638,9 @@
       "title": "JavMenu",
       "description": "JavMenu 视频源（真实分辨率线 + 题材筛选 + 演员/题材卡片）",
       "requiredVersion": "0.0.1",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javmenu_1.0.0.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javmenu_1.0.1.js"
     },
     {
       "id": "lai_javmit",
@@ -1234,9 +1234,9 @@
       "title": "野果短剧",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_yeguo_1.0.11.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_yeguo_1.0.12.js"
     },
     {
       "id": "lai_yesporn",
@@ -1252,9 +1252,9 @@
       "title": "柚子短剧",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_youzidj_1.0.6.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_youzidj_1.0.7.js"
     },
     {
       "id": "lai_subtitleagg",
