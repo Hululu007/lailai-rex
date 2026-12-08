@@ -400,6 +400,15 @@
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_ero_1.0.4.js"
     },
     {
+      "id": "lai_erome",
+      "title": "Erome",
+      "description": "Erome：热门/最新视频相册，真实分辨率档位可选",
+      "requiredVersion": "0.0.1",
+      "version": "1.0.0",
+      "author": "lai",
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_erome_1.0.0.js"
+    },
+    {
       "id": "feiye-v2",
       "title": "绯夜",
       "description": "",
@@ -1086,6 +1095,15 @@
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_spankbang_1.0.1.js"
     },
     {
+      "id": "lai_ssis1",
+      "title": "ssis1",
+      "description": "ssis1：最新/专题/全站分类，真实档位可选",
+      "requiredVersion": "0.0.1",
+      "version": "1.0.0",
+      "author": "lai",
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_ssis1_1.0.0.js"
+    },
+    {
       "id": "lai_stripchat",
       "title": "StripChat",
       "description": "",
@@ -1183,6 +1201,15 @@
       "version": "1.0.2",
       "author": "lai",
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_watchfreejav_1.0.2.js"
+    },
+    {
+      "id": "lai_x1hub",
+      "title": "X1Hub",
+      "description": "X1Hub：破坏版/大屁股/巨乳/日本/中文 + 分类/模特/标签筛选，720p 及以上清晰度可选",
+      "requiredVersion": "0.0.1",
+      "version": "1.0.0",
+      "author": "lai",
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_x1hub_1.0.0.js"
     },
     {
       "id": "lai_xhamster",
