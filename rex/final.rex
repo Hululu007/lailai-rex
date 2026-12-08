@@ -355,15 +355,6 @@
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_cableav_1.0.4.js"
     },
     {
-      "id": "lai_camgirlfap",
-      "title": "CamgirlFap",
-      "description": "CamgirlFap：最新更新/热门/高分 + 分类/模特/标签筛选，真实分辨率档位可选",
-      "requiredVersion": "0.0.1",
-      "version": "1.0.1",
-      "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_camgirlfap_1.0.1.js"
-    },
-    {
       "id": "lai_chaturbate",
       "title": "Chaturbate",
       "description": "",
