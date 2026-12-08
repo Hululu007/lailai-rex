@@ -550,7 +550,7 @@
       "requiredVersion": "0.0.1",
       "version": "1.0.0",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javdock_1.0.0.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javdock_1.0.1.js"
     },
     {
       "id": "lai_javfeed",
