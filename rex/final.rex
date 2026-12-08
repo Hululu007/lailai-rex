@@ -584,9 +584,9 @@
       "title": "JavHDPorn",
       "description": "JavHDPorn：有码/无码/中文字幕 + 女优/片商筛选，真实档位可选",
       "requiredVersion": "0.0.1",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javhdporn_1.0.0.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javhdporn_1.0.1.js"
     },
     {
       "id": "lai_javhdtoday",
