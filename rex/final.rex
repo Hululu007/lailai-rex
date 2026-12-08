@@ -445,6 +445,15 @@
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_hornyjav_1.1.9.js"
     },
     {
+      "id": "lai_hornyleak",
+      "title": "HornyLeak",
+      "description": "HornyLeak 视频源（真实分辨率线 + 分类/模特/标签筛选）",
+      "requiredVersion": "0.0.1",
+      "version": "1.0.0",
+      "author": "lai",
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_hornyleak_1.0.0.js"
+    },
+    {
       "id": "hqporner",
       "title": "HQPorner",
       "description": "HQPorner 高清视频，4K/1080p/60fps，64 分类",
@@ -625,6 +634,15 @@
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javlust_1.0.9.js"
     },
     {
+      "id": "lai_javmenu",
+      "title": "JavMenu",
+      "description": "JavMenu 视频源（真实分辨率线 + 题材筛选 + 演员/题材卡片）",
+      "requiredVersion": "0.0.1",
+      "version": "1.0.0",
+      "author": "lai",
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javmenu_1.0.0.js"
+    },
+    {
       "id": "lai_javmit",
       "title": "JavMit",
       "description": "",
@@ -801,9 +819,9 @@
       "title": "LissAV",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "1.0.7",
+      "version": "1.0.8",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_lissav_1.0.7.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_lissav_1.0.8.js"
     },
     {
       "id": "lai_madouai",
@@ -903,6 +921,15 @@
       "version": "1.0.3",
       "author": "",
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_one_1.0.3.js"
+    },
+    {
+      "id": "lai_onlychickshub",
+      "title": "OnlyChicksHub",
+      "description": "OnlyChicksHub 视频源（真实分辨率线 + 分类/模特/标签筛选）",
+      "requiredVersion": "0.0.1",
+      "version": "1.0.0",
+      "author": "lai",
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_onlychickshub_1.0.0.js"
     },
     {
       "id": "lai_openload",
@@ -1050,6 +1077,15 @@
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_siguaspw_1.0.8.js"
     },
     {
+      "id": "lai_spankbang",
+      "title": "SpankBang",
+      "description": "SpankBang 视频源（真实分辨率线 + 分类筛选）",
+      "requiredVersion": "0.0.1",
+      "version": "1.0.0",
+      "author": "lai",
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_spankbang_1.0.0.js"
+    },
+    {
       "id": "lai_stripchat",
       "title": "StripChat",
       "description": "",
@@ -1066,6 +1102,15 @@
       "version": "1.0.3",
       "author": "",
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_taiav_1.0.3.js"
+    },
+    {
+      "id": "lai_thothd",
+      "title": "ThotHD",
+      "description": "ThotHD 视频源（真实分辨率线 + 分类/模特/标签筛选）",
+      "requiredVersion": "0.0.1",
+      "version": "1.0.0",
+      "author": "lai",
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_thothd_1.0.0.js"
     },
     {
       "id": "lai_tiktvod",
@@ -1126,9 +1171,9 @@
       "title": "ViralXXXPorn",
       "description": "ViralXXXPorn：最新更新/热门/高分 + 分类/模特筛选，1080p/720p 清晰度可选",
       "requiredVersion": "0.0.1",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_viralxxxporn_1.0.2.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_viralxxxporn_1.0.3.js"
     },
     {
       "id": "lai_watchfreejav",
@@ -1180,9 +1225,9 @@
       "title": "XXXFollow",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_xxxfollow_1.0.4.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_xxxfollow_1.0.5.js"
     },
     {
       "id": "lai_yeguo",
@@ -1198,9 +1243,9 @@
       "title": "YesPorn",
       "description": "YesPorn：KVS 站，最新/最热/评分 + 58 类别筛选，点播走下载页现铸令牌（1080p/720p/480p）",
       "requiredVersion": "0.0.1",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_yesporn_1.0.6.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_yesporn_1.0.7.js"
     },
     {
       "id": "lai_youzidj",
