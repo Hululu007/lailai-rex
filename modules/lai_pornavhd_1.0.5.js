@@ -19,7 +19,7 @@ WidgetMetadata = {
   title: "PornAVHD",
   description: "PornAVHD：最新/热门/最多观看/最长 + 分类/演员筛选，HLS 真实档位可选",
   author: "lai",
-  version: "1.0.4",
+  version: "1.0.5",
   requiredVersion: "0.0.1",
   site: SITE,
   detailCacheDuration: 180,
