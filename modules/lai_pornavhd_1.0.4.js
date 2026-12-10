@@ -7,7 +7,7 @@ var SITE = "https://pornavhd.com";
 var PLAYER_ORIGIN = "https://video.playerrecord.cfd";
 var UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 var DFETCH = "https://f4-sess-acme-a76e1.vercel.app/api/dfetch?u=";
-var CATS = [["Onlyfans", "onlyfans"], ["Twitter", "twitter"], ["FC2 PPV", "fc2"], ["MyFans", "myfans"], ["中国", "chinese"], ["韩国", "korean"]];
+var CATS = [["Onlyfans", "onlyfans"], ["Twitter", "twitter"], ["FC2 PPV", "fc2"], ["MyFans", "myfans"], ["中国", "chinese"]];
 var ACTORS = ["retsu_dao", "072q", "toaru0509", "tokyosexstory", "dwa8jt", "aiko_ntr", "mura_murako", "2bisirifan", "kento_ntr76", "kazutora_fuku1", "xxxpushers", "yuci33", "yjxn001", "bu_ivv", "tuki_1154", "qiobnxingcai", "nyanoeexx", "cc007111", "lfeng1993", "hamar", "yuumeilyn", "slapetape", "175yq", "momoyih", "avabrooke", "bunny_una"];
 var CAT_OPTS = [];
 for (var _ci = 0; _ci < CATS.length; _ci++) CAT_OPTS.push({ title: CATS[_ci][0], value: CATS[_ci][1] });
@@ -335,18 +335,10 @@ function tierLabelWH(w, h) {
 }
 async function fetchMasterVars(master, referer) {
   var mt = "";
-  // 直连两式（带 Origin / 不带）各试，504/500 多为 CDN 节点瞬时故障，重试一轮再落中转
-  var refOrigin = "";
-  try { refOrigin = new URL(referer || "").origin; } catch (e) { refOrigin = ""; }
-  var legs = [
-    { u: master, h: { "User-Agent": UA, Referer: referer || "", Origin: refOrigin } },
-    { u: master, h: { "User-Agent": UA, Referer: referer || "" } },
-    { u: master, h: { "User-Agent": UA, Referer: referer || "", Origin: refOrigin } },
-    { u: DFETCH + encodeURIComponent(master), h: { "User-Agent": UA, Referer: referer || "" } }
-  ];
+  var legs = [master, DFETCH + encodeURIComponent(master)];
   for (var li = 0; li < legs.length; li++) {
     try {
-      var mr = await Widget.http.get(legs[li].u, { headers: legs[li].h, timeout: 12000 });
+      var mr = await Widget.http.get(legs[li], { headers: { "User-Agent": UA, Referer: referer || "" }, timeout: 12000 });
       var tx = bodyOf(mr);
       if (tx.indexOf("#EXTM3U") >= 0) { mt = tx; break; }
     } catch (e) { /* 下一腿 */ }
@@ -486,14 +478,6 @@ async function probeSegHeight(variantUrl) {
 }
 async function resolveRecordplay(embedUrl) {
   var html = await fetchParsed(embedUrl, function (h) { return h.indexOf("split('|')") >= 0 ? h : null; });
-  if (!html) {
-    // 桌面 UA 直连补一腿（个别出口 iPhone UA 被 CF 挑战）
-    try {
-      var r = await Widget.http.get(embedUrl, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", Referer: SITE + "/" }, timeout: 15000 });
-      var tx = bodyOf(r);
-      if (tx.indexOf("split('|')") >= 0) html = tx;
-    } catch (e) { /* 落空 */ }
-  }
   if (!html) return null;
   var un = unpackPacker(html);
   var lm = un.match(/var links=(\{[\s\S]*?\});/);
@@ -501,61 +485,71 @@ async function resolveRecordplay(embedUrl) {
   var links = null;
   try { links = JSON.parse(lm[1]); } catch (e) { return null; }
   var order = ["hls4", "hls3", "hls2"];
+  var firstMaster = "";
   for (var oi = 0; oi < order.length; oi++) {
     var raw = links[order[oi]];
     if (!raw) continue;
     var master = raw.indexOf("http") === 0 ? raw : "https://recordplay.biz" + raw;
+    if (!firstMaster) firstMaster = master;
     var got = await fetchMasterVars(master, embedUrl);
-    if (!got) continue;
-    // 深探：主单能取不等于能播，分片 TS 同步通才算这条主单可用
-    var vars = got.vars.slice().sort(function (a, b) { return b.h - a.h; });
-    var segOk = false;
-    for (var vi = 0; vi < Math.min(2, vars.length); vi++) {
-      try {
-        var vr = await Widget.http.get(vars[vi].url, { headers: { "User-Agent": UA, Referer: embedUrl, Origin: "https://recordplay.biz" }, timeout: 10000 });
-        var vt = bodyOf(vr);
-        if (vt.indexOf("#EXTM3U") < 0) continue;
-        var segLine = vt.split("\n").map(function (x) { return x.trim(); }).filter(function (x) { return x && x.charAt(0) !== "#"; })[0];
-        if (!segLine) continue;
-        var sr = await Widget.http.get(new URL(segLine, vars[vi].url).href, { headers: { "User-Agent": UA, Referer: embedUrl, Origin: "https://recordplay.biz", Range: "bytes=0-1023" }, timeout: 10000 });
-        var sd = sr && sr.data;
-        if (typeof sd === "string" && sd.length && (sd.charCodeAt(0) & 255) === 0x47) { segOk = true; break; }
-      } catch (e) { /* 下一档 */ }
-    }
-    if (segOk) return { family: "recordplay", embedUrl: embedUrl, master: got.master, vars: got.vars };
+    if (got) return { family: "recordplay", embedUrl: embedUrl, master: got.master, vars: got.vars };
   }
+  // 2026-12-10：主单令牌绑 ASN/IP（t= 签名含 asn=），模块侧（中转出口轮换）
+  // 探活恒 403，但令牌是设备直连嵌页现铸的、播放器同出口取主单大概率能通；
+  // playerrecord/playrecord 同款：探不过照样回现铸主单，不回空线。
+  if (firstMaster) return { family: "recordplay", embedUrl: embedUrl, master: firstMaster, vars: [{ w: 0, h: 0, url: firstMaster }] };
   return null;
 }
-// 2026-12-09 站方改版：旧 embedorigin /app/v1/play API 已 404。新流程：GET 嵌页取
-// #so-play JSON 的 ad 令牌 → GET 嵌页?ref=<本站详情URL>&ad=<令牌> 再取 #so-play 得 hls
-// （ref 必须与嵌页所属帖子 URL 完全一致）。
-function parseSoPlay(html) {
-  var m = String(html || "").match(/id="so-play"[^>]*>([\s\S]*?)<\/script>/);
-  if (!m) return null;
-  try {
-    var j = JSON.parse(m[1]);
-    return (j && j.data) || null;
-  } catch (e) { return null; }
-}
+// playerrecord：两段式 #so-play 取数（2026-12-10 新腿，旧 embedorigin API 已 404）。
+// 嵌页 video.playerrecord.cfd/e/<code> 是 Next.js 应用：SSR 的 #so-play 元素含 JSON，
+// 其中 data.ad 是 ad-gate token（hls/mp4 此时均空）；客户端再取
+// /e/<code>?ad=<token>&ref=<详情页>，二次返回的 #so-play 即含真 hls 主单
+// （s1.so279tk.cc 签名主单，约 4 小时有效；主单单视频变体 + 独立音频轨，播放交主单）。
+// ad token 须现取现用（与嵌页同链取数）。
 async function resolvePlayerrecord(embedUrl, durl) {
   var code = (embedUrl.match(/playerrecord\.cfd\/e\/([A-Za-z0-9]+)/i) || [])[1] || "";
   if (!code) return null;
-  var info = null;
-  var html = await fetchParsed(embedUrl, function (h) { return h.indexOf("so-play") >= 0 ? h : null; });
-  var d0 = parseSoPlay(html);
-  if (d0 && (d0.hls || d0.mp4)) info = d0;
-  if (!info && d0 && d0.ad) {
-    var playUrl = embedUrl + "?ref=" + encodeURIComponent(durl || SITE + "/") + "&ad=" + encodeURIComponent(d0.ad);
-    try {
-      var r = await Widget.http.get(playUrl, { headers: { "User-Agent": UA, Referer: embedUrl }, timeout: 20000 });
-      var d1 = parseSoPlay(bodyOf(r));
-      if (d1 && (d1.hls || d1.mp4)) info = d1;
-    } catch (e) { /* 落空 */ }
+  var eurl = PLAYER_ORIGIN + "/e/" + code;
+  var fetchEmbed = async function (u) {
+    var urls = [u, DFETCH + encodeURIComponent(u)];
+    for (var li = 0; li < urls.length; li++) {
+      try {
+        var r = await Widget.http.get(urls[li], { headers: { "User-Agent": UA, Referer: durl || PLAYER_ORIGIN + "/" }, timeout: 20000 });
+        var t = bodyOf(r);
+        if (t && t.indexOf("so-play") >= 0) return t;
+      } catch (e) { /* 下一腿 */ }
+    }
+    return "";
+  };
+  var soPlay = function (html) {
+    var m = String(html || "").match(/id="so-play"[^>]*>([\s\S]*?)<\/\s*script/i) || String(html || "").match(/id="so-play"[^>]*>([^<]*)</i);
+    if (!m) return null;
+    try { return JSON.parse(m[1]); } catch (e) { return null; }
+  };
+  var html1 = await fetchEmbed(eurl);
+  if (!html1) return null;
+  var j1 = soPlay(html1);
+  var d1 = (j1 && j1.data) || {};
+  var hls = str(d1.hls) || "";
+  var mp4 = str(d1.mp4) || "";
+  if (!hls && !mp4) {
+    var ad = str(d1.ad) || "";
+    if (!ad) return null;
+    var qp = ["ad=" + encodeURIComponent(ad)];
+    if (durl) qp.push("ref=" + encodeURIComponent(durl));
+    if (d1.rn) qp.push("rn=" + encodeURIComponent(d1.rn));
+    if (d1.fb) qp.push("fb=" + encodeURIComponent(d1.fb));
+    var html2 = await fetchEmbed(eurl + "?" + qp.join("&"));
+    if (!html2) return null;
+    var j2 = soPlay(html2);
+    var d2 = (j2 && j2.data) || {};
+    hls = str(d2.hls) || "";
+    mp4 = str(d2.mp4) || "";
   }
-  if (!info) return null;
-  if (info.mp4 && !info.hls) return { family: "playerrecord", embedUrl: embedUrl, master: info.mp4, vars: [{ w: 0, h: 0, url: info.mp4 }], mp4: true };
-  var got = await fetchMasterVars(info.hls, PLAYER_ORIGIN + "/");
-  if (!got) return { family: "playerrecord", embedUrl: embedUrl, master: info.hls, vars: [{ w: 0, h: 0, url: info.hls }] };
+  if (!hls && !mp4) return null;
+  if (mp4 && !hls) return { family: "playerrecord", embedUrl: embedUrl, master: mp4, vars: [{ w: 0, h: 0, url: mp4 }], mp4: true };
+  var got = await fetchMasterVars(hls, PLAYER_ORIGIN + "/");
+  if (!got) return { family: "playerrecord", embedUrl: embedUrl, master: hls, vars: [{ w: 0, h: 0, url: hls }] };
   if (got.vars.length && !got.vars[0].h) got.vars[0].h = await probeSegHeight(got.vars[0].url);
   return { family: "playerrecord", embedUrl: embedUrl, master: got.master, vars: got.vars };
 }
@@ -606,13 +600,17 @@ async function resolveWishfast(embedUrl) {
   var links = null;
   try { links = JSON.parse(lm[1]); } catch (e) { return null; }
   var order = ["hls4", "hls3", "hls2"];
+  var firstMaster = "";
   for (var oi = 0; oi < order.length; oi++) {
     var raw = links[order[oi]];
     if (!raw) continue;
     var master = raw.indexOf("http") === 0 ? raw : "https://wishfast.top" + raw;
+    if (!firstMaster) firstMaster = master;
     var got2 = await fetchMasterVars(master, embedUrl);
     if (got2) return { family: "wishfast", embedUrl: embedUrl, master: got2.master, vars: got2.vars };
   }
+  // 同 recordplay：令牌绑铸造出口，模块侧探不过照样回现铸主单。
+  if (firstMaster) return { family: "wishfast", embedUrl: embedUrl, master: firstMaster, vars: [{ w: 0, h: 0, url: firstMaster }] };
   return null;
 }
 async function resolveEmbed(emb, durl) {
