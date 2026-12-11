@@ -921,7 +921,7 @@ async function u18Streams(embedUrl) {
   try {
     var rr = await Widget.http.get("https://site-fetch.li768435813.workers.dev/u18?u=" + encodeURIComponent(embedUrl), { headers: { "User-Agent": UA }, timeout: 60000 });
     var uj = null;
-    try { uj = JSON.parse(bodyOf(rr)); } catch (e) { uj = null; }
+    try { uj = JSON.parse(rr && rr.data != null ? (typeof rr.data === "string" ? rr.data : JSON.stringify(rr.data)) : ""); } catch (e) { uj = null; }
     if (!uj || !uj.ok) return [];
     var st = uj.streams || [];
     if (st.length) return st;
@@ -929,7 +929,7 @@ async function u18Streams(embedUrl) {
       var variants = [uj.frame, uj.frame.replace(/\.playfree\.(sbs|cyou)\//, ".playrandom.click/"), uj.frame.replace(/\.playrandom\.click\//, ".playfree.sbs/")];
       for (var vi = 0; vi < variants.length; vi++) {
         var html = "";
-        try { html = await fetchText(variants[vi], "https://upload18.org/"); } catch (e) { html = ""; }
+        try { html = (await getTextRaw(variants[vi], { "User-Agent": UA, "Referer": "https://upload18.org/" })).body; } catch (e) { html = ""; }
         var m = html.match(/"m3u8"\s*:\s*"([^"]+)"/) || html.match(/(https?:\\?\/\\?\/[^\s"'<>]+\.m3u8[^\s"'<>]*)/);
         if (!m) continue;
         var master = m[1].replace(/\\\//g, "/").replace(/&amp;/g, "&");
