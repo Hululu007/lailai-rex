@@ -26,9 +26,9 @@
       "title": "SupJav",
       "description": "SupJav（supjav.xxx）：最新/热门/无码流出/大屁股/巨乳/有码/无码/英文字幕/国产AV 等 35 个分类，upload18 解析播放",
       "requiredVersion": "0.0.1",
-      "version": "3.1.2",
+      "version": "3.1.3",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_supjav_3.1.2.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_supjav_3.1.3.js"
     },
     {
       "id": "lai_sextb",
@@ -853,11 +853,11 @@
     {
       "id": "lai_manko",
       "title": "Manko",
-      "description": "Manko：最新 + 8 热门体裁 + 最受欢迎/最高评分/有字幕/随机，体裁/厂商筛选，四线播放（Manko 720p/MissAV/7MMTV/Upload18）",
+      "description": "Manko：最新 + 8 热门体裁 + 最受欢迎/最高评分/有字幕/随机，体裁/厂商筛选，本站播放（Manko 720p/Upload18登录解析）",
       "requiredVersion": "0.0.1",
-      "version": "1.0.8",
+      "version": "1.0.9",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_manko_1.0.8.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_manko_1.0.9.js"
     },
     {
       "id": "lai_mrds",
