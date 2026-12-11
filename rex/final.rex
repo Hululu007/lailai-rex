@@ -116,9 +116,9 @@
       "title": "24JAV",
       "description": "24JAV（www4.24-jav.com）：最新/泰语字幕/无码/有码 + 70 类型筛选，详情单集播放",
       "requiredVersion": "0.0.1",
-      "version": "1.1.7",
+      "version": "1.1.8",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_24jav_1.1.7.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_24jav_1.1.8.js"
     },
     {
       "id": "lai_51shipin",
@@ -665,9 +665,9 @@
       "title": "JavMobile",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "1.0.7",
+      "version": "1.0.8",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javmobile_1.0.7.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javmobile_1.0.8.js"
     },
     {
       "id": "lai_javmost",
