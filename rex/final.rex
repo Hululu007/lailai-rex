@@ -1086,6 +1086,15 @@
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_siguaspw_1.0.8.js"
     },
     {
+      "id": "lai_spankbang",
+      "title": "SpankBang",
+      "description": "SpankBang 视频源（真实分辨率线 + 分类筛选）",
+      "requiredVersion": "0.0.1",
+      "version": "1.0.3",
+      "author": "lai",
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_spankbang_1.0.3.js"
+    },
+    {
       "id": "lai_ssis1",
       "title": "ssis1",
       "description": "ssis1：最新/专题/全站分类，真实档位可选",
