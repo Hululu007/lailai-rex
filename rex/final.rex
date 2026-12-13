@@ -972,9 +972,9 @@
       "title": "PimpBunny",
       "description": "PimpBunny：OnlyFans 泄露站，最新 + 分类/标签/模特筛选，真实 360p-1440p 五档，走 pimpbunny-stream Worker /play 自铸播放",
       "requiredVersion": "0.0.1",
-      "version": "1.0.9",
+      "version": "1.1.0",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_pimpbunny_1.0.9.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_pimpbunny_1.1.0.js"
     },
     {
       "id": "pinksnake",
