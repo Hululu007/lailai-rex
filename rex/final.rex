@@ -26,9 +26,9 @@
       "title": "SupJav",
       "description": "SupJav（supjav.xxx）：最新/热门/无码流出/大屁股/巨乳/有码/无码/英文字幕/国产AV 等 35 个分类，upload18 解析播放",
       "requiredVersion": "0.0.1",
-      "version": "3.1.7",
+      "version": "3.1.8",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_supjav_3.1.7.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_supjav_3.1.8.js"
     },
     {
       "id": "lai_sextb",
@@ -287,9 +287,9 @@
       "title": "AV影社",
       "description": "AV影社（0817hyjx.com）：日本 AV 聚合站，37 分类 + 搜索，详情单集正片直链播放",
       "requiredVersion": "0.0.1",
-      "version": "1.0.9",
+      "version": "1.0.10",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/main/modules/lai_0817hyjx_1.0.9.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/main/modules/lai_0817hyjx_1.0.10.js"
     },
     {
       "id": "lai_baoyu",
@@ -386,9 +386,9 @@
       "title": "Eporner",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_eporner_1.0.5.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/main/modules/lai_eporner_1.0.6.js"
     },
     {
       "id": "lai_ero",
@@ -422,9 +422,9 @@
       "title": "GetAV",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "2.0.6",
+      "version": "2.0.7",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/GetAV-v2_2.0.6.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/GetAV-v2_2.0.7.js"
     },
     {
       "id": "lai_hlbdy",
@@ -512,9 +512,9 @@
       "title": "JaSex",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "1.0.15",
+      "version": "1.0.16",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_jasex_1.0.15.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_jasex_1.0.16.js"
     },
     {
       "id": "lai_javdo",
@@ -900,9 +900,9 @@
       "title": "NJAV",
       "description": "njav.com：JAV 在线，最新更新/新片发布/无码流出/大屁股/巨尻/巨乳/栏目/厂牌/题材，helvid 签名 HLS 播放，详情解析播单按真实档位分集（1080p/720p/480p/360p）",
       "requiredVersion": "0.0.1",
-      "version": "1.0.21",
+      "version": "1.0.22",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_njav_1.0.21.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_njav_1.0.22.js"
     },
     {
       "id": "lai_njavtv",
@@ -963,9 +963,9 @@
       "title": "Perverzija",
       "description": "Perverzija：欧美大厂合集站，12 分类，Brazzers / RealityKings / BangBros / TeamSkeet 等，多档清晰度点播现解",
       "requiredVersion": "0.0.1",
-      "version": "1.2.7",
+      "version": "1.2.8",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_perverzija_1.2.7.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_perverzija_1.2.8.js"
     },
     {
       "id": "lai_pimpbunny",
@@ -1017,10 +1017,10 @@
       "title": "PornAVHD",
       "description": "PornAVHD：最新/热门/最多观看/最长 + 分类/演员筛选，HLS 真实档位可选",
       "author": "lai",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "requiredVersion": "0.0.1",
       "site": "https://pornavhd.com",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_pornavhd_1.0.5.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_pornavhd_1.0.6.js"
     },
     {
       "id": "lai_porncgw",
