@@ -33,11 +33,11 @@
     {
       "id": "lai_sextb",
       "title": "SexTB",
-      "description": "SexTB：最新/LTX/无码流出/减码/大屁股/巨乳/演员+其余36类共43个分类，演员配89位女优筛选、最新取站方首页全部片，线路可选（F4/SW/DD/FL/ST），详情页预解全部线路、每线探活带分辨率、播放设备侧直发 ajax（站方封 Cloudflare，Worker /ajax 已死），F4 走 Worker /f4",
+      "description": "SexTB：最新/LTX/无码流出/减码/大屁股/巨尻/巨乳/演员+其余分类，站内全部线路解析（SW/F4/FL/DD/ST等），点哪条先试哪条、死线自动落下一条，深探分片验通才播",
       "requiredVersion": "0.0.1",
-      "version": "1.0.35",
+      "version": "1.0.36",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_sextb_1.0.35.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_sextb_1.0.36.js"
     },
     {
       "id": "lai_chigua51",
