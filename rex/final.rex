@@ -8,18 +8,18 @@
       "title": "MissAV_ovo",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "4.0.10",
+      "version": "4.0.11",
       "author": "",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/MissAV_ovo_4.0.10.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/MissAV_ovo_4.0.11.js"
     },
     {
       "id": "123av_makka_play",
       "title": "123AV",
       "description": "123AV：无码流出/新发布/热门/最近更新/巨乳/大屁股/有码/无码/Jable/类别/女演员/制作商/系列，详情现解析多档播放",
       "requiredVersion": "0.0.1",
-      "version": "5.0.1",
+      "version": "5.0.2",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_123av_5.0.1.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_123av_5.0.2.js"
     },
     {
       "id": "lai_supjav",
@@ -35,9 +35,9 @@
       "title": "SexTB",
       "description": "SexTB：最新/LTX/无码流出/减码/大屁股/巨尻/巨乳/演员+其余分类，站内全部线路解析（SW/F4/FL/DD/ST等），点哪条先试哪条、死线自动落下一条，深探分片验通才播",
       "requiredVersion": "0.0.1",
-      "version": "1.0.36",
+      "version": "1.0.37",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_sextb_1.0.36.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_sextb_1.0.37.js"
     },
     {
       "id": "lai_chigua51",
