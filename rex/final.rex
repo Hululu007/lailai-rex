@@ -31,15 +31,6 @@
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_supjav_3.1.8.js"
     },
     {
-      "id": "lai_sextb",
-      "title": "SexTB",
-      "description": "SexTB：最新/LTX/无码流出/减码/大屁股/巨尻/巨乳/演员+其余分类，站内全部线路解析（SW/F4/FL/DD/ST等），点哪条先试哪条、死线自动落下一条，深探分片验通才播",
-      "requiredVersion": "0.0.1",
-      "version": "1.0.37",
-      "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_sextb_1.0.42.js"
-    },
-    {
       "id": "lai_chigua51",
       "title": "51吃瓜",
       "description": "",
