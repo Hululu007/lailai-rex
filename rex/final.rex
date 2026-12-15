@@ -37,7 +37,7 @@
       "requiredVersion": "0.0.1",
       "version": "1.0.37",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_sextb_1.0.40.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_sextb_1.0.41.js"
     },
     {
       "id": "lai_chigua51",
