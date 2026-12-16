@@ -512,9 +512,9 @@
       "title": "jav.do",
       "description": "jav.do：最新/Reducing Mosaic/多类型，详情现解站方 resolve、单档 MP4 直链",
       "requiredVersion": "0.0.1",
-      "version": "1.0.15",
+      "version": "1.0.16",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javdo_1.0.15.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javdo_1.0.16.js"
     },
     {
       "id": "lai_javcc",
@@ -548,7 +548,7 @@
       "title": "JavDock",
       "description": "JavDock：无码流出/无码破解/无码/中文字幕/巨尻/大屁股/巨乳/有码/素人/标签/片商/女优，Streamtape 解析播放",
       "requiredVersion": "0.0.1",
-      "version": "1.0.5",
+      "version": "1.0.16",
       "author": "lai",
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javdock_1.0.5.js"
     },
