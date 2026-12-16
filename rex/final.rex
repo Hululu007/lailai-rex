@@ -539,9 +539,9 @@
       "title": "JavDay",
       "description": "JavDay：6 分类，详情单档原画 m3u8，点播现取新鲜地址",
       "requiredVersion": "0.0.1",
-      "version": "1.0.7",
+      "version": "1.0.8",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javday_1.0.7.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javday_1.0.8.js"
     },
     {
       "id": "lai_javdock",
