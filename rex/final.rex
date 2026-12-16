@@ -458,9 +458,9 @@
       "title": "HQPorner",
       "description": "HQPorner 高清视频，4K/1080p/60fps，64 分类",
       "requiredVersion": "0.0.1",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "author": "rewrite",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/hqporner_rex_1.0.4.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/hqporner_rex_1.0.5.js"
     },
     {
       "id": "lai_huangguo",
