@@ -1083,7 +1083,7 @@
       "requiredVersion": "0.0.1",
       "version": "1.0.0",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_ssis1_1.0.0.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_ssis1_1.0.1.js"
     },
     {
       "id": "lai_stripchat",
@@ -1110,7 +1110,7 @@
       "requiredVersion": "0.0.1",
       "version": "1.0.1",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_thothd_1.0.1.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_thothd_1.0.2.js"
     },
     {
       "id": "lai_tiktvod",
