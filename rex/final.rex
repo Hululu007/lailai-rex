@@ -28,7 +28,7 @@
       "requiredVersion": "0.0.1",
       "version": "3.2.1",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_supjav_3.2.2.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_supjav_3.2.3.js"
     },
     {
       "id": "lai_chigua51",
