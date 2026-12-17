@@ -566,7 +566,7 @@
       "title": "JavGG",
       "description": "",
       "requiredVersion": "0.0.1",
-      "version": "1.0.10",
+      "version": "1.0.7",
       "author": "",
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javgg_1.0.10.js"
     },
