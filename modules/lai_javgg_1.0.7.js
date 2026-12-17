@@ -16,7 +16,7 @@ WidgetMetadata = {
   author: "lai",
   version: "1.0.7",
   requiredVersion: "0.0.1",
-  site: "https://javgg.net",
+  site: "https://javgg.co",
   detailCacheDuration: 180,
   modules: [
     {
@@ -129,8 +129,8 @@ WidgetMetadata = {
   }
 };
 
-var SITE = "https://javgg.net";
-var BACKUP_SITE = "https://javgg.co";
+var SITE = "https://javgg.co";
+var BACKUP_SITE = "https://javgg.net";
 var UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 var REFERER = SITE + "/";
 // vidhide 全链代理 Worker（用户已部署，沿用蜘蛛写死地址）
@@ -205,21 +205,23 @@ function pageHeaders(referer) {
 // GET 文本：主域名失败自动切备用域名（与蜘蛛 getText 一致；minLen 过短视为失败）
 async function fetchText(url, referer, minLen) {
   var need = minLen || 500;
+  var bad = function (s) { return /Just a moment|Checking Browser|Checking your browser|Attention Required|cf-challenge|__cf_chl|WordPress \u203a Error/i.test(s || ""); };
   var candidates = [url];
   if (url.indexOf("javgg.co") >= 0) candidates.push(url.replace("javgg.co", "javgg.net"));
   if (url.indexOf("javgg.net") >= 0) candidates.push(url.replace("javgg.net", "javgg.co"));
-  // 2026-12-10：.co 已挂，只剩 WordPress 错误页（200 但 2207 字节，标题 "WordPress › Error"），
-  // 必须当失败拒收，否则域名回落永不触发、列表 0 条。
-  var isWpError = function (s) {
-    return s.indexOf("WordPress › Error") >= 0 || s.indexOf("<title>WordPress") >= 0 || /<title[^>]*>\s*WordPress\s*›\s*Error/i.test(s);
-  };
   for (var i = 0; i < candidates.length; i++) {
     try {
       var res = await Widget.http.get(candidates[i], { headers: pageHeaders(referer) });
       var body = res && res.data != null ? (typeof res.data === "string" ? res.data : JSON.stringify(res.data)) : "";
-      if (body && body.length >= need && !isWpError(body)) return body;
+      if (body && body.length >= need && !bad(body)) return body;
     } catch (e) { /* 换下一个域名 */ }
   }
+  // 直连全灭走 site-fetch 中转（javgg.net/.co 已在白名单，猫源同款）
+  try {
+    var r2 = await Widget.http.get("https://site-fetch.li768435813.workers.dev/?u=" + encodeURIComponent(url), { headers: pageHeaders(referer) });
+    var b2 = r2 && r2.data != null ? (typeof r2.data === "string" ? r2.data : JSON.stringify(r2.data)) : "";
+    if (b2 && b2.length >= need && b2 !== "fetch failed" && !bad(b2)) return b2;
+  } catch (e2) {}
   return "";
 }
 
@@ -401,8 +403,9 @@ function classifyEmbed(embedUrl) {
   var host = hostOf(embedUrl);
   if (!host) return null;
   if (host.indexOf("playmate") >= 0) return { embedUrl: embedUrl, prio: 1, kind: "playmate", decoder: tryPlaymate };
-  if (host.indexOf("shadowbyte") >= 0 || host.indexOf("dstyladsg") >= 0 || host.indexOf("vidara") >= 0) return { embedUrl: embedUrl, prio: 2, kind: "vidara", decoder: tryVidara };
+  if (host.indexOf("shadowbyte") >= 0 || host.indexOf("dstyladsg") >= 0 || host.indexOf("vidara") >= 0 || host.indexOf("abjav") >= 0 || host.indexOf("vjobaio") >= 0) return { embedUrl: embedUrl, prio: 2, kind: "vidara", decoder: tryVidara };
   if (host.indexOf("earnvidjavgg") >= 0 || host.indexOf("vidhide") >= 0 || host.indexOf("streamhg") >= 0) return { embedUrl: embedUrl, prio: 3, kind: "vidhide", decoder: null };
+  if (host.indexOf("dood") >= 0 || host.indexOf("playmogo") >= 0) return { embedUrl: embedUrl, prio: 90, kind: "other", decoder: null };
   if (host.indexOf("f4jav") >= 0 || host.indexOf("f4scdn") >= 0 || /\/e\/[A-Za-z0-9]+/.test(embedUrl)) return { embedUrl: embedUrl, prio: 4, kind: "f4", decoder: null };
   return { embedUrl: embedUrl, prio: 99, kind: "other", decoder: null };
 }
@@ -424,6 +427,61 @@ async function collectEmbeds(postId) {
   var embeds = (await settleAll(jobs)).filter(function (x) { return !!x; });
   embeds.sort(function (a, b) { return a.prio - b.prio; });
   return embeds;
+}
+
+
+function collectEmbedsFromHtml(html) {
+  var out = [], seen = {};
+  var re = /<iframe[^>]+src=['"](https?:\/\/[^'"]+)['"]/gi, m;
+  while ((m = re.exec(String(html || ""))) !== null) {
+    var u = t(m[1]);
+    if (!u || seen[u] || u.indexOf("/embed/1.0/") >= 0) continue;
+    var c = classifyEmbed(u);
+    if (!c) continue;
+    seen[u] = true; out.push(c);
+  }
+  out.sort(function (a, b) { return a.prio - b.prio; });
+  return out;
+}
+async function tryF4(embedUrl, durl) {
+  try {
+    var html = await fetchText(embedUrl, durl || REFERER, 200);
+    if (!html) return null;
+    var idM = /data-video-id="([0-9a-f-]{36})"/i.exec(html) || /data-api="\/api\/play\/([0-9a-f-]{36})"/i.exec(html);
+    if (!idM) return null;
+    var origin = originOf(embedUrl);
+    var txt = await fetchText(origin + "/api/play/" + idM[1] + "?ab=0", embedUrl, 10);
+    var resp = null;
+    try { resp = JSON.parse(txt); } catch (e) {}
+    var v = resp && t(resp.src || resp.url || "");
+    if (!v) return null;
+    var full = v.indexOf("http") === 0 ? v : origin + v;
+    return { url: full, headers: { "User-Agent": UA, "Referer": embedUrl, "Origin": origin } };
+  } catch (e) { return null; }
+}
+function parseVariants(masterText, masterUrl) {
+  var lines = String(masterText || "").split("\n"), byH = {};
+  for (var i = 0; i < lines.length; i++) {
+    var m = lines[i].match(/#EXT-X-STREAM-INF:([^\n]*)/);
+    if (!m) continue;
+    var h = parseInt((m[1].match(/RESOLUTION=(\d+)x(\d+)/) || [])[2] || "0", 10);
+    var uri = (lines[i + 1] || "").trim();
+    if (!h || !uri || uri.charAt(0) === "#") continue;
+    var abs = uri;
+    if (!/^https?:\/\//.test(abs)) {
+      var base = masterUrl.split("?")[0];
+      abs = uri.charAt(0) === "/" ? originOf(masterUrl) + uri : base.slice(0, base.lastIndexOf("/") + 1) + uri;
+    }
+    if (!byH[h]) byH[h] = { label: h + "p", url: abs };
+  }
+  return Object.keys(byH).map(function (k) { return byH[k]; }).sort(function (a, b) { return parseInt(b.label, 10) - parseInt(a.label, 10); });
+}
+async function probePlaylist(url, headers) {
+  try {
+    var res = await Widget.http.get(url, { headers: headers || pageHeaders(REFERER) });
+    var body = res && res.data != null ? (typeof res.data === "string" ? res.data : "") : "";
+    return body.indexOf("#EXTM3U") >= 0 ? body : "";
+  } catch (e) { return ""; }
 }
 
 // 按优先级竞速：高优先级先出结果就用它；高优先级失败才轮到低优先级，
@@ -590,81 +648,76 @@ async function loadDetail(link) {
 
     var postM = html.match(/data-post=['"](\d+)['"]/);
     var postId = postM ? postM[1] : "";
-    if (!postId) {
-      return { id: durl, type: "url", title: name || "解析失败", description: "未找到播放地址" };
+    // 2026-12-17：dooplayer API 被 CF 拦、REX 旧版只靠 API 收集线路全空；
+    // 照猫源八修先从详情 HTML 提 iframe，API 只作补充。现行线路
+    // f4jav / vidjavgg / abjav(vidara 同款) / dood。
+    var embeds = collectEmbedsFromHtml(html);
+    if (embeds.length < 2 && postId) {
+      var apiEmbeds = await collectEmbeds(postId);
+      var seenE = {};
+      embeds.forEach(function (e) { seenE[e.embedUrl] = true; });
+      apiEmbeds.forEach(function (e) { if (!seenE[e.embedUrl]) { seenE[e.embedUrl] = true; embeds.push(e); } });
+      embeds.sort(function (a, b) { return a.prio - b.prio; });
     }
-
-    var embeds = await collectEmbeds(postId);
-
-    // 1) v1.0.1：playmate 与 vidara 两路都解、各出一集（vidara 1080p、playmate 720p 封顶）；
-    //    只有同一片同时有两条 embed 时才有两档，单条时单集；两路都失败才走 vidhide。
+    // 真实行：playmate/vidara(含 abjav) 全解，master 变体按真实分辨率出集，
+    // 单档探通播单才出行、档位不编；F4 现铸 src 带 Origin 头出行；
+    // vidhide Worker 探通播单才出行。死线不回。
+    var rows = [];
     var cands = embeds.filter(function (e) { return !!e.decoder; });
-    var decoded = [];
     if (cands.length) {
       var settled = await settleAll(cands.map(function (c) { return c.decoder(c.embedUrl); }));
       for (var ci = 0; ci < cands.length; ci++) {
         var rr = settled[ci];
-        if (rr && rr.url) decoded.push({ kind: cands[ci].kind, url: rr.url, headers: rr.headers || { "User-Agent": UA, "Referer": cands[ci].embedUrl } });
+        if (!rr || !rr.url) continue;
+        var hdrs = rr.headers || { "User-Agent": UA, "Referer": cands[ci].embedUrl };
+        var master = await probePlaylist(rr.url, hdrs);
+        if (!master) continue;
+        var vs = parseVariants(master, rr.url).filter(function (v) { return parseInt(v.label, 10) >= 720; });
+        if (vs.length) {
+          vs.forEach(function (v) { if (!rows.some(function (x) { return x.name === v.label; })) rows.push({ name: v.label, url: v.url, headers: hdrs }); });
+        } else {
+          rows.push({ name: cands[ci].kind === "vidara" ? "正片线" : "备用线", url: rr.url, headers: hdrs });
+        }
       }
     }
-    if (decoded.length) {
-      decoded.sort(function (a, b) { return (a.kind === "vidara" ? 0 : 1) - (b.kind === "vidara" ? 0 : 1); });
-      var eps = [];
-      var sEps = [];
-      var items = [];
-      for (var di = 0; di < decoded.length; di++) {
-        var nm = decoded[di].kind === "vidara" ? "1080p" : "720p";
-        var vu = decoded[di].url;
-        eps.push({ name: nm, id: vu, link: vu });
-        sEps.push({ title: nm, videoUrl: vu, episodeNumber: di + 1 });
-        items.push({ id: vu, type: "url", title: (name || durl) + " " + nm, name: nm, mediaType: "movie", seasonNumber: 1, episodeNumber: di + 1, videoUrl: vu, link: vu, posterPath: pic, coverUrl: pic });
+    var f4e = null;
+    for (var fi = 0; fi < embeds.length; fi++) if (embeds[fi].kind === "f4" && /f4jav|f4scdn/.test(embeds[fi].embedUrl)) { f4e = embeds[fi]; break; }
+    if (f4e) {
+      var f4got = await tryF4(f4e.embedUrl, durl);
+      if (f4got && f4got.url) {
+        var f4master = await probePlaylist(f4got.url, f4got.headers);
+        if (f4master) {
+          var f4vs = parseVariants(f4master, f4got.url).filter(function (v) { return parseInt(v.label, 10) >= 720; });
+          if (f4vs.length) f4vs.forEach(function (v) { if (!rows.some(function (x) { return x.name === v.label; })) rows.push({ name: v.label, url: v.url, headers: f4got.headers }); });
+          else rows.push({ name: "F4", url: f4got.url, headers: f4got.headers });
+        }
       }
-      return taxWire({
-        id: durl,
-        type: "detail",
-        title: name || durl,
-        link: durl,
-        posterPath: pic,
-        coverUrl: pic,
-        backdropPath: pic,
-        videoUrl: decoded[0].url,
-        playerType: "app",
-        customHeaders: decoded[0].headers || { "User-Agent": UA, "Referer": durl },
-        description: desc,
-        episodes: eps,
-        seasons: [{ seasonNumber: 1, title: "正片", name: "正片", episodes: sEps }],
-        episodeItems: items,
-        childItems: items
-      }, html);
     }
-
-    // 2) vidhide 系：走全链 Worker（铸 token/拉列表/拉分片同出口），
-    //    Worker v3 的 /v 直接返回最高档媒体列表，播放器零自定义头要求
     var vh = null;
-    for (var i = 0; i < embeds.length; i++) if (embeds[i].kind === "vidhide") { vh = embeds[i]; break; }
-    if (vh) {
+    for (var vi = 0; vi < embeds.length; vi++) if (embeds[vi].kind === "vidhide") { vh = embeds[vi]; break; }
+    if (vh && !rows.length) {
       var vhUrl = VIDHIDE_WORKER + "/v?u=" + encodeURIComponent(vh.embedUrl) + "&r=" + encodeURIComponent(durl);
+      var vhMaster = await probePlaylist(vhUrl, { "User-Agent": UA, "Referer": durl });
+      if (vhMaster) rows.push({ name: "正片", url: vhUrl, headers: { "User-Agent": UA, "Referer": durl } });
+    }
+    if (rows.length) {
+      rows.sort(function (a, b) { return (parseInt(b.name, 10) || 0) - (parseInt(a.name, 10) || 0); });
+      var eps = [], sEps = [], items = [];
+      rows.forEach(function (row, di) {
+        eps.push({ name: row.name, id: row.url, link: row.url });
+        sEps.push({ title: row.name, videoUrl: row.url, episodeNumber: di + 1 });
+        items.push({ id: row.url, type: "url", title: (name || durl) + " " + row.name, name: row.name, mediaType: "movie", seasonNumber: 1, episodeNumber: di + 1, videoUrl: row.url, link: row.url, posterPath: pic, coverUrl: pic, playerType: "app", customHeaders: row.headers });
+      });
       return taxWire({
-        id: durl,
-        type: "detail",
-        title: name || durl,
-        link: durl,
-        posterPath: pic,
-        coverUrl: pic,
-        backdropPath: pic,
-        videoUrl: vhUrl,
-        playerType: "app",
-        customHeaders: { "User-Agent": UA, "Referer": durl },
-        description: desc,
-        episodes: [{ name: "正片", id: vhUrl, link: vhUrl }],
-        seasons: [{ seasonNumber: 1, title: "正片", name: "正片", episodes: [{ title: "正片", videoUrl: vhUrl, episodeNumber: 1 }] }],
-        episodeItems: [{ id: vhUrl, type: "url", title: (name || durl) + " 正片", name: "正片", mediaType: "movie", seasonNumber: 1, episodeNumber: 1, videoUrl: vhUrl, link: vhUrl, posterPath: pic, coverUrl: pic }],
-        childItems: [{ id: vhUrl, type: "url", title: (name || durl) + " 正片", name: "正片", mediaType: "movie", seasonNumber: 1, episodeNumber: 1, videoUrl: vhUrl, link: vhUrl, posterPath: pic, coverUrl: pic }]
+        id: durl, type: "detail", title: name || durl, link: durl,
+        posterPath: pic, coverUrl: pic, backdropPath: pic,
+        videoUrl: rows[0].url, playerType: "app", customHeaders: rows[0].headers,
+        description: desc, episodes: eps,
+        seasons: [{ seasonNumber: 1, title: "正片", name: "正片", episodes: sEps }],
+        episodeItems: items, childItems: items
       }, html);
     }
-
-    // 3) 只剩 f4/other 线：f4 强制 Origin、端内直出必挂（蜘蛛靠嗅探，REX 无嗅探通道），如实报
-    return { id: durl, type: "url", title: name || "解析失败", description: "未找到播放地址（该片只有 f4 等需嗅探的线路）" };
+    return { id: durl, type: "url", title: name || "解析失败", description: "未找到可播放的真实线路" };
   } catch (e) {
     return { id: durl || String(link || "err"), type: "url", title: "请求错误", description: String((e && e.message) || e) };
   }
