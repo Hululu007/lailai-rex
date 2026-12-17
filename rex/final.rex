@@ -629,9 +629,9 @@
       "title": "JavLust",
       "description": "JavLust（javlust.net）：破解减码/最新/有码/无码/素人/最多观看，详情现解 JavTiful 票据、单档 720p 直链",
       "requiredVersion": "0.0.1",
-      "version": "1.0.9",
+      "version": "1.0.10",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javlust_1.0.9.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javlust_1.0.10.js"
     },
     {
       "id": "lai_javmenu",
