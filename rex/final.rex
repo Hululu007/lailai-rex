@@ -638,9 +638,9 @@
       "title": "JavMenu",
       "description": "JavMenu 视频源（真实分辨率线 + 题材筛选 + 演员/题材卡片）",
       "requiredVersion": "0.0.1",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javmenu_1.0.3.js"
+      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javmenu_1.0.4.js"
     },
     {
       "id": "lai_javmit",
