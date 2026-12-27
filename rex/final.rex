@@ -517,15 +517,6 @@
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_jasex_1.0.16.js"
     },
     {
-      "id": "lai_javdo",
-      "title": "jav.do",
-      "description": "jav.do：最新/Reducing Mosaic/多类型，详情现解站方 resolve、单档 MP4 直链",
-      "requiredVersion": "0.0.1",
-      "version": "1.0.16",
-      "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javdo_1.0.16.js"
-    },
-    {
       "id": "lai_javcc",
       "title": "JavCC",
       "description": "JavCC（javcc.me）：最新/无码流出/减码/巨乳/大屁股/人妻/制服/无码/中出/素人/美少女/有码/英字，点集按清晰度出流（1080p/720p/480p），播放走 javcc-hls Worker（去 PNG 伪装分片）",
