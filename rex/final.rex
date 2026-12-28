@@ -733,15 +733,6 @@
       "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javtiful_1.0.8.js"
     },
     {
-      "id": "lai_javtubs",
-      "title": "JavTubs",
-      "description": "JavTubs（javtubs.com）：JAV 在线看，最新/精选/Reducing Mosaic/有码/无码/中文字幕等 10 个分类 + 12 个类型快捷入口，详情直交多档 m3u8（480p/720p/1080p 实测档位）",
-      "requiredVersion": "0.0.1",
-      "version": "1.0.12",
-      "author": "lai",
-      "url": "https://raw.githubusercontent.com/lailai0001/lailai-rex/refs/heads/main/modules/lai_javtubs_1.0.12.js"
-    },
-    {
       "id": "lai_javxxx",
       "title": "JavXXX",
       "description": "JavXXX：无码流出、减码、LTX、巨尻、巨臀、大屁股、巨乳、演员及全站分类/标签/片商",
